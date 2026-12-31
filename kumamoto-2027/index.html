@@ -29,6 +29,54 @@
         /* 상단 네비게이션 고정 시 스크롤 위치 보정 */
         section { scroll-margin-top: 5.5rem; }
 
+
+        /* 맨 위로 플로팅 버튼 */
+        .scroll-top-btn {
+            position: fixed;
+            right: 20px;
+            bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            padding: 0;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 50%;
+            background-color: rgba(6, 95, 70, 0.88);
+            color: #ffffff;
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 1;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: translateY(8px);
+            transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s linear 0.25s, background-color 0.2s ease;
+            -webkit-backdrop-filter: blur(4px);
+            backdrop-filter: blur(4px);
+            -webkit-tap-highlight-color: transparent;
+        }
+        .scroll-top-btn.visible {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translateY(0);
+            transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s, background-color 0.2s ease;
+        }
+        .scroll-top-btn:hover,
+        .scroll-top-btn:focus-visible {
+            background-color: rgba(4, 72, 53, 0.96);
+            outline: none;
+        }
+        .scroll-top-btn:focus-visible {
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.28), 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
         /* PDF 인쇄용 최적화 스타일 */
         @media print {
             body { background-color: white !important; }
@@ -36,6 +84,7 @@
             .max-w-[1536px] { box-shadow: none !important; border: none !important; max-width: 100% !important; margin: 0 !important; }
             .sticky { position: static !important; }
             .sticky a, .sticky button { display: none !important; }
+            .scroll-top-btn { display: none !important; }
             .schedule-table { min-width: 100% !important; }
             .overflow-x-auto { overflow: visible !important; }
             section { page-break-inside: avoid; margin-bottom: 20px; }
@@ -1197,6 +1246,27 @@
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
     }
+</script>
+
+<!-- 맨 위로 플로팅 버튼 -->
+<button type="button" id="scrollTopBtn" class="scroll-top-btn" aria-label="맨 위로" title="맨 위로" tabindex="-1" aria-hidden="true">↑</button>
+<script>
+  (function () {
+    var btn = document.getElementById('scrollTopBtn');
+    if (!btn) return;
+    function toggle() {
+      var show = window.scrollY > 280;
+      btn.classList.toggle('visible', show);
+      btn.setAttribute('aria-hidden', show ? 'false' : 'true');
+      btn.setAttribute('tabindex', show ? '0' : '-1');
+    }
+    window.addEventListener('scroll', toggle, { passive: true });
+    window.addEventListener('resize', toggle);
+    toggle();
+    btn.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  })();
 </script>
 
 </body>

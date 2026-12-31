@@ -1251,6 +1251,57 @@
       color: #6d7b92;
       font-size: 12.5px;
     }
+
+    /* 맨 위로 플로팅 버튼 */
+    .scroll-top-btn {
+        position: fixed;
+        right: 20px;
+        bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+        z-index: 999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 1px solid rgba(130, 174, 255, 0.45);
+        border-radius: 50%;
+        background-color: rgba(29, 99, 255, 0.88);
+        color: #ffffff;
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1;
+        text-align: center;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translateY(8px);
+        transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s linear 0.25s, background-color 0.2s ease;
+        -webkit-backdrop-filter: blur(4px);
+        backdrop-filter: blur(4px);
+        -webkit-tap-highlight-color: transparent;
+    }
+    .scroll-top-btn.visible {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translateY(0);
+        transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s, background-color 0.2s ease;
+    }
+    .scroll-top-btn:hover,
+    .scroll-top-btn:focus-visible {
+        background-color: rgba(20, 78, 214, 0.96);
+        outline: none;
+    }
+    .scroll-top-btn:focus-visible {
+        box-shadow: 0 0 0 3px rgba(130, 174, 255, 0.45), 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    @media print {
+      .scroll-top-btn { display: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -1394,6 +1445,27 @@
       업데이트 · 2027년 1월 1일
     </footer>
   </main>
+
+  <!-- 맨 위로 플로팅 버튼 -->
+  <button type="button" id="scrollTopBtn" class="scroll-top-btn" aria-label="맨 위로" title="맨 위로" tabindex="-1" aria-hidden="true">↑</button>
+  <script>
+    (function () {
+      var btn = document.getElementById('scrollTopBtn');
+      if (!btn) return;
+      function toggle() {
+        var show = window.scrollY > 280;
+        btn.classList.toggle('visible', show);
+        btn.setAttribute('aria-hidden', show ? 'false' : 'true');
+        btn.setAttribute('tabindex', show ? '0' : '-1');
+      }
+      window.addEventListener('scroll', toggle, { passive: true });
+      window.addEventListener('resize', toggle);
+      toggle();
+      btn.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    })();
+  </script>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
           onerror="this.onerror=null;var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';document.head.appendChild(s);"></script>
