@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>일본 북해도 골프여행 (8인)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- 인터랙티브 지도를 위한 Leaflet CSS & JS 추가 -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700&display=swap');
+        body { font-family: 'Noto Sans KR', sans-serif; background-color: #f8fafc; }
+        .golf-card { border-left: 6px solid #10b981; }
+        .travel-card { border-left: 6px solid #3b82f6; }
+        .flight-card { border-left: 6px solid #6366f1; }
+        .map-container { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 1rem; }
+        .map-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+        ::-webkit-scrollbar { height: 6px; width: 6px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .review-box { margin-top: 6px; padding: 8px 10px; background-color: #f8fafc; border-left: 3px solid #fbbf24; border-radius: 4px; font-size: 0.75rem; color: #475569; line-height: 1.4; }
+        
+        /* 지도 커스텀 아이콘 스타일 */
+        .custom-emoji-icon { background: none; border: none; text-align: center; line-height: 1; outline: none; }
+
+        /* 표 최소 가로사이즈 1.5배 확대 */
+        .schedule-table { min-width: 975px !important; }
+        
+        /* 상단 네비게이션 고정 시 스크롤 위치 보정 */
+        section { scroll-margin-top: 5.5rem; }
+
+        /* PDF 인쇄용 최적화 스타일 */
+        @media print {
+            body { background-color: white !important; }
+            .bg-slate-50 { background-color: white !important; }
+            .max-w-[1536px] { box-shadow: none !important; border: none !important; max-width: 100% !important; margin: 0 !important; }
+            .sticky { position: static !important; }
+            .sticky a, .sticky button { display: none !important; }
+            .schedule-table { min-width: 100% !important; }
+            .overflow-x-auto { overflow: visible !important; }
+            section { page-break-inside: avoid; margin-bottom: 20px; }
+        }
+    </style>
+</head>
+<body class="p-2 md:p-6 bg-slate-50">
+
+<div class="max-w-[1536px] mx-auto bg-white shadow-xl rounded-3xl border border-gray-100 relative">
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-green-700 to-emerald-500 p-8 text-white text-center rounded-t-3xl">
+        <div class="flex justify-start mb-4">
+            <a href="../" aria-label="BoA의 여행기록 메인으로 돌아가기" class="home-link inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/20 hover:bg-white/30 border border-white/35 text-white text-sm font-bold shadow-sm backdrop-blur-sm transition-all print:hidden">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
+                <span>BoA의 여행기록</span>
+            </a>
+        </div>
+        <h1 class="text-3xl md:text-4xl font-extrabold mb-2 text-white">⛳ 일본 북해도 골프여행 (8인)</h1>
+        <p class="text-emerald-50 text-lg">2026.05.28 - 2026.06.06 (9박 10일)</p>
+        <p class="text-xs mt-2 opacity-80 italic">🏨 거점 숙소: Fairfield Eniwa (페어필드 에니와)</p>
+    </div>
+
+    <!-- Sticky Navigation -->
+    <div class="sticky top-0 bg-white/90 backdrop-blur-md p-3 flex flex-nowrap gap-2 border-b overflow-x-auto scrollbar-hide z-50 shadow-sm">
+        <a href="#day1" class="shrink-0 px-4 py-2 rounded-xl border border-gray-200 bg-gray-50 hover:bg-green-600 hover:text-white hover:border-green-600 text-sm font-semibold transition-all text-gray-700">5/28 (목)</a>
+        <a href="#day2" class="shrink-0 px-4 py-2 rounded-xl border border-gray-200 bg-gray-50 hover:bg-green-600 hover:text-white hover:border-green-600 text-sm font-semibold transition-all text-gray-700">5/29 (금)</a>
+        <a href="#day3" class="shrink-0 px-4 py-2 rounded-xl border border-gray-200 bg-gray-50 hover:bg-green-600 hover:text-white hover:border-green-600 text-sm font-semibold transition-all text-gray-700">5/30 (토)</a>
+        <a href="#day4" class="shrink-0 px-4 py-2 rounded-xl border border-gray-200 bg-gray-50 hover:bg-green-600 hover:text-white hover:border-green-600 text-sm font-semibold transition-all text-gray-700">5/31 (일)</a>
+        <a href="#day5" class="shrink-0 px-4 py-2 rounded-xl border border-gray-200 bg-gray-50 hover:bg-green-600 hover:text-white hover:border-green-600 text-sm font-semibold transition-all text-gray-700">6/01 (월)</a>
+        <a href="#day6" class="shrink-0 px-4 py-2 rounded-xl border border-gray-200 bg-gray-50 hover:bg-green-600 hover:text-white hover:border-green-600 text-sm font-semibold transition-all text-gray-700">6/02 (화)</a>
+        <a href="#day7" class="shrink-0 px-4 py-2 rounded-xl border border-gray-200 bg-gray-50 hover:bg-green-600 hover:text-white hover:border-green-600 text-sm font-semibold transition-all text-gray-700">6/03 (수)</a>
+        <a href="#day8" class="shrink-0 px-4 py-2 rounded-xl border border-gray-200 bg-gray-50 hover:bg-green-600 hover:text-white hover:border-green-600 text-sm font-semibold transition-all text-gray-700">6/04 (목)</a>
+        <a href="#day9" class="shrink-0 px-4 py-2 rounded-xl border border-gray-200 bg-gray-50 hover:bg-green-600 hover:text-white hover:border-green-600 text-sm font-semibold transition-all text-gray-700">6/05 (금)</a>
+        <a href="#day10" class="shrink-0 px-4 py-2 rounded-xl border border-gray-200 bg-gray-50 hover:bg-green-600 hover:text-white hover:border-green-600 text-sm font-semibold transition-all text-gray-700">6/06 (토)</a>
+        <a href="#map" class="shrink-0 px-5 py-2 rounded-xl border bg-blue-100 text-blue-800 font-bold hover:bg-blue-600 hover:text-white transition-all ml-auto">🗺️ 전체 지도</a>
+        <a href="#budget" class="shrink-0 px-5 py-2 rounded-xl border bg-yellow-100 text-yellow-900 font-bold hover:bg-yellow-500 hover:text-white transition-all">💰 예산</a>
+        <button onclick="downloadExcel()" class="shrink-0 px-5 py-2 rounded-xl border bg-emerald-100 text-emerald-900 font-bold hover:bg-emerald-600 hover:text-white transition-all shadow-sm flex items-center gap-1">📊 엑셀다운</button>
+        <button onclick="window.print()" class="shrink-0 px-5 py-2 rounded-xl border bg-gray-800 text-white font-bold hover:bg-gray-600 transition-all shadow-sm flex items-center gap-1">🖨️ PDF다운</button>
+    </div>
+
+    <!-- Contents List -->
+    <div class="p-4 md:p-8 space-y-12 bg-white rounded-b-3xl">
+        
+        <!-- Day 1 -->
+        <section id="day1">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-bold">도착일</span>
+                <h2 class="text-2xl font-bold">5월 28일 (목)</h2>
+            </div>
+            
+            <div class="mb-4 bg-sky-50 rounded-xl p-4 border border-sky-100">
+                <p class="font-bold text-sky-800 mb-1">⛅ 오늘의 날씨: 구름조금 (12℃ / 19℃)</p>
+                <p class="text-xs text-sky-700">👕 <b>옷차림 팁:</b> 낮에는 포근하나 홋카이도의 저녁은 쌀쌀합니다. 얇은 긴팔과 입고 벗기 편한 바람막이나 가디건을 준비하세요.</p>
+            </div>
+
+            <div class="overflow-x-auto shadow-sm rounded-xl border border-gray-200">
+                <table class="schedule-table w-full text-left bg-white">
+                    <thead class="bg-gray-100 text-gray-700">
+                        <tr><th class="p-3 w-1/6 whitespace-nowrap">시간</th><th class="p-3 w-2/6">일정 & 리뷰</th><th class="p-3 w-1/6 whitespace-nowrap">예상금액</th><th class="p-3 w-2/6 text-center whitespace-nowrap">비고 (지도)</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 text-sm">
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">12:35 - 15:20</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded text-xs font-bold mb-1">항공</span><br>
+                                <span class="font-bold text-indigo-800">대한항공 KE769</span><br>
+                                <span class="text-xs text-gray-500">인천 ➔ 신치토세</span>
+                            </td>
+                            <td class="p-3 font-bold text-indigo-700">97,300원<br><span class="text-[10px] text-gray-500 font-normal">45,000 마일리지 공제</span></td>
+                            <td class="p-3 text-center text-gray-400">-</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">16:00</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-xs font-bold mb-1">이동</span><br>
+                                <span class="font-bold text-blue-800">미쓰비시 델리카 (Mitsubishi Delica) 인수</span>
+                                <div class="review-box"><strong>🚗 지점 주소:</strong> 5-chōme-3-5 Hinode, Chitose, Hokkaido (9일 대여)</div>
+                            </td>
+                            <td class="p-3 font-bold text-red-600">550,000원<br><span class="text-xs text-gray-400 line-through">740,000원</span></td>
+                            <td class="p-3 text-center"><a href="https://maps.app.goo.gl/Vb2hPrW9M8tkw68j7" target="_blank" class="text-blue-500 hover:underline">🗺️ 렌트카 지점</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">16:30</td>
+                            <td class="p-3"><span class="inline-block bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-xs font-bold mb-1">이동</span><br><span class="font-bold">숙소로 이동</span></td>
+                            <td class="p-3">
+                                <div class="space-y-1">
+                                    <span class="inline-block text-[11px] text-emerald-600 font-bold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-100">⛽ 주유 약 ¥300</span><br>
+                                    <span class="inline-block text-[11px] text-sky-600 font-bold bg-sky-50 px-1.5 py-0.5 rounded border border-sky-100">🛣️ 톨비 무료</span>
+                                </div>
+                            </td>
+                            <td class="p-3 text-center"><a href="https://www.google.com/maps/dir/?api=1&origin=5-chōme-3-5+Hinode,+Chitose,+Hokkaido&destination=Fairfield+by+Marriott+Hokkaido+Eniwa" target="_blank" class="text-blue-500 hover:underline">🗺️ 지점➔숙소 (약 30분)</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">17:30</td>
+                            <td class="p-3"><span class="inline-block bg-orange-100 text-orange-700 px-2 py-0.5 rounded text-xs font-bold mb-1">숙박</span><br><span class="font-bold">Fairfield Eniwa 체크인</span></td>
+                            <td class="p-3 font-bold text-gray-800">¥9,880</td>
+                            <td class="p-3 text-center text-gray-400">-</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">18:30</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded text-xs font-bold mb-1">저녁식사</span><br>
+                                <span class="font-bold">Ebi Sushi</span>
+                                <div class="review-box"><strong>📝 후기:</strong> 1300엔 지라시스시가 이렇게 훌륭해도 되나요. 11~14시 점심, 17~19시 저녁</div>
+                            </td>
+                            <td class="p-3 font-medium">약 ¥4,000</td>
+                            <td class="p-3 text-center"><a href="https://maps.app.goo.gl/eeuBDqF67cBUhi6z7" target="_blank" class="text-blue-500 hover:underline">🗺️ 도보/차량 5분</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Day 2 -->
+        <section id="day2">
+            <div class="flex items-center gap-3 mb-4"><span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-bold">라운딩 1</span><h2 class="text-2xl font-bold">5월 29일 (금)</h2></div>
+            
+            <div class="mb-4 bg-sky-50 rounded-xl p-4 border border-sky-100">
+                <p class="font-bold text-sky-800 mb-1">⛅ 오늘의 날씨: 구름조금 (11℃ / 18℃)</p>
+            </div>
+
+            <div class="overflow-x-auto shadow-sm rounded-xl border border-gray-200">
+                <table class="schedule-table w-full text-left bg-white">
+                    <thead class="bg-gray-100 text-gray-700">
+                        <tr><th class="p-3 w-1/6 whitespace-nowrap">시간</th><th class="p-3 w-2/6">일정 & 리뷰</th><th class="p-3 w-1/6 whitespace-nowrap">예상금액</th><th class="p-3 w-2/6 text-center whitespace-nowrap">비고 (지도)</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 text-sm">
+                        <tr class="hover:bg-gray-50 transition bg-blue-50/40">
+                            <td class="p-3 font-bold text-blue-800">06:48</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-xs font-bold mb-1">이동</span><br><span class="font-bold">숙소 출발</span>
+                            </td>
+                            <td class="p-3">
+                                <div class="space-y-1">
+                                    <span class="inline-block text-[11px] text-emerald-600 font-bold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-100">⛽ 주유 약 ¥600</span><br>
+                                    <span class="inline-block text-[11px] text-sky-600 font-bold bg-sky-50 px-1.5 py-0.5 rounded border border-sky-100">🛣️ 톨비 약 ¥900</span>
+                                </div>
+                            </td>
+                            <td class="p-3 text-center text-xs text-gray-500">도착 30분 전 계산</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">08:03 / 08:10</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded text-xs font-bold mb-1">골프</span><br><span class="font-bold">타루마에 컨트리 클럽 [아코디아] (남코스)</span>
+                                <div class="review-box"><strong>⛳ 코스:</strong> 태평양과 타루마에산을 조망하는 웅대한 코스. 넓고 탁 트여 편안한 라운딩.<br><span class="text-red-500 font-bold">⚠️ 규정:</span> 청바지, 티셔츠, 샌들 착용 엄격히 금지.</div>
+                            </td>
+                            <td class="p-3 font-bold text-emerald-700">¥5,990<br><span class="text-xs text-rose-500 mt-1 inline-block">(2인: ¥11,980)</span></td>
+                            <td class="p-3 text-center"><a href="https://maps.app.goo.gl/Nv9uXzTWodYWFKZN6" target="_blank" class="text-emerald-600 hover:underline">🗺️ 골프장 이동</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">13:30</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded text-xs font-bold mb-1">점심식사</span><br><span class="font-bold">클럽하우스 중식 (점심포함)</span>
+                            </td>
+                            <td class="p-3 font-bold text-blue-600">약 ¥2,000</td>
+                            <td class="p-3 text-center text-gray-400">골프장 내</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">15:00</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-purple-100 text-purple-700 px-2 py-0.5 rounded text-xs font-bold mb-1">오후관광</span><br><span class="font-bold">지옥계곡</span>
+                            </td>
+                            <td class="p-3 font-medium">무료</td>
+                            <td class="p-3 text-center"><a href="https://maps.app.goo.gl/qteqcUq5b5CxP94FA" class="text-purple-500 hover:underline">🗺️ 산책 소요 2시간, 따뜻한 온천수</a></td>
+
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">18:00</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded text-xs font-bold mb-1">저녁식사</span><br><span class="font-bold">Ichie (해산물 솥밥)</span>
+                            </td>
+                            <td class="p-3 font-medium">약 ¥2,000~3,000</td>
+                            <td class="p-3 text-center"><a href="https://maps.app.goo.gl/bFmb35n1Ju6wyuN4A" class="text-blue-500 hover:underline">🗺️ 숙소 인근</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Day 3 -->
+        <section id="day3">
+            <div class="flex items-center gap-3 mb-4"><span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-bold">라운딩 2</span><h2 class="text-2xl font-bold">5월 30일 (토)</h2></div>
+            
+            <div class="mb-4 bg-sky-50 rounded-xl p-4 border border-sky-100">
+                <p class="font-bold text-sky-800 mb-1">🌤️ 오늘의 날씨: 맑음 (13℃ / 21℃)</p>
+            </div>
+
+            <div class="overflow-x-auto shadow-sm rounded-xl border border-gray-200">
+                <table class="schedule-table w-full text-left bg-white">
+                    <thead class="bg-gray-100 text-gray-700">
+                        <tr><th class="p-3 w-1/6 whitespace-nowrap">시간</th><th class="p-3 w-2/6">일정 & 리뷰</th><th class="p-3 w-1/6 whitespace-nowrap">예상금액</th><th class="p-3 w-2/6 text-center whitespace-nowrap">비고 (지도)</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 text-sm">
+                        <tr class="hover:bg-gray-50 transition bg-blue-50/40">
+                            <td class="p-3 font-bold text-blue-800">06:14</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-xs font-bold mb-1">이동</span><br><span class="font-bold">숙소 출발</span>
+                            </td>
+                            <td class="p-3">
+                                <div class="space-y-1">
+                                    <span class="inline-block text-[11px] text-emerald-600 font-bold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-100">⛽ 주유 약 ¥500</span><br>
+                                    <span class="inline-block text-[11px] text-sky-600 font-bold bg-sky-50 px-1.5 py-0.5 rounded border border-sky-100">🛣️ 톨비 약 ¥600</span>
+                                </div>
+                            </td>
+                            <td class="p-3 text-center text-xs text-gray-500">도착 30분 전 계산</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">07:19 / 07:26</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded text-xs font-bold mb-1">골프</span><br><span class="font-bold">Uni Tobu G.C (히카리 코스, 점심 미포함)</span>
+                                <div class="review-box"><strong>⛳ 코스:</strong> 탁 트인 넓은 페어웨이와 곳곳에 배치된 아름다운 연못이 돋보이는 시설 깔끔한 코스.</div>
+                            </td>
+                            <td class="p-3 font-bold text-emerald-700">¥12,720<br><span class="text-xs text-rose-500 mt-1 inline-block">(2인: ¥25,440)</span></td>
+                            <td class="p-3 text-center"><a href="https://maps.app.goo.gl/MapandtmC8CfzA8e6" target="_blank" class="text-emerald-600 hover:underline">🗺️ 골프장 이동</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">13:00</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded text-xs font-bold mb-1">점심식사</span><br><span class="font-bold">유니 가든 레스토랑 (바이킹)</span>
+                            </td>
+                            <td class="p-3 font-medium">약 ¥2,200</td>
+                            <td class="p-3 text-center"><a href="#" class="text-blue-500 hover:underline">🗺️ 골프장➔식당 5분</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">14:30</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-purple-100 text-purple-700 px-2 py-0.5 rounded text-xs font-bold mb-1">오후관광</span><br><span class="font-bold">유니 가든 (Yuni Garden)</span>
+                            </td>
+                            <td class="p-3 font-medium">입장료 ¥800</td>
+                            <td class="p-3 text-center"><a href="#" class="text-purple-500 hover:underline">🗺️ 산책 1.5시간</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">18:00</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded text-xs font-bold mb-1">저녁식사</span><br><span class="font-bold">에코린 빌리지 '모리노 레스토랑'</span>
+                            </td>
+                            <td class="p-3 font-medium">약 ¥2,500</td>
+                            <td class="p-3 text-center"><a href="#" class="text-blue-500 hover:underline">🗺️ 숙소 인근</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Day 4 -->
+        <section id="day4">
+            <div class="flex items-center gap-3 mb-4"><span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-bold">라운딩 3</span><h2 class="text-2xl font-bold">5월 31일 (일)</h2></div>
+
+            <div class="mb-4 bg-sky-50 rounded-xl p-4 border border-sky-100">
+                <p class="font-bold text-sky-800 mb-1">☁️ 오늘의 날씨: 흐림 (10℃ / 17℃)</p>
+            </div>
+
+            <div class="overflow-x-auto shadow-sm rounded-xl border border-gray-200">
+                <table class="schedule-table w-full text-left bg-white">
+                    <thead class="bg-gray-100 text-gray-700">
+                        <tr><th class="p-3 w-1/6 whitespace-nowrap">시간</th><th class="p-3 w-2/6">일정 & 리뷰</th><th class="p-3 w-1/6 whitespace-nowrap">예상금액</th><th class="p-3 w-2/6 text-center whitespace-nowrap">비고 (지도)</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 text-sm">
+                        <tr class="hover:bg-gray-50 transition bg-blue-50/40">
+                            <td class="p-3 font-bold text-blue-800">05:50</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-xs font-bold mb-1">이동</span><br><span class="font-bold">숙소 출발</span>
+                            </td>
+                            <td class="p-3">
+                                <div class="space-y-1">
+                                    <span class="inline-block text-[11px] text-emerald-600 font-bold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-100">⛽ 주유 약 ¥600</span><br>
+                                    <span class="inline-block text-[11px] text-sky-600 font-bold bg-sky-50 px-1.5 py-0.5 rounded border border-sky-100">🛣️ 톨비 약 ¥600</span>
+                                </div>
+                            </td>
+                            <td class="p-3 text-center text-xs text-gray-500">도착 30분 전 계산</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">07:00 / 07:07</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded text-xs font-bold mb-1">골프</span><br><span class="font-bold">렘브란트 골프 클럽 삿포로 (타키노)</span>
+                                <div class="review-box"><strong>⛳ 코스:</strong> 삿포로 시내와 가까운 구릉지 코스. 아기자기하고 정교한 플레이가 요구되는 아름다운 풍광의 코스입니다.</div>
+                            </td>
+                            <td class="p-3 font-bold text-emerald-700">¥12,500<br><span class="text-xs text-rose-500 mt-1 inline-block">(2인: ¥25,000)</span></td>
+                            <td class="p-3 text-center"><a href="https://maps.app.goo.gl/zuVkzox9xLQxEUzi7" target="_blank" class="text-emerald-600 hover:underline">🗺️ 골프장 이동</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">12:30</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded text-xs font-bold mb-1">점심식사</span><br><span class="font-bold">삿포로 스프카레 'Suage+' 또는 클럽하우스(점심포함, 반뷔페)</span>
+                                <div class="review-box"><strong>📝 후기:</strong> 라운딩 후 삿포로 남구 방면으로 내려와 진한 스프카레를 즐겨보세요!</div>
+                            </td>
+                            <td class="p-3 font-medium">약 ¥2,000</td>
+                            <td class="p-3 text-center"><a href="#" class="text-blue-500 hover:underline">🗺️ 삿포로 인근</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">14:00</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-purple-100 text-purple-700 px-2 py-0.5 rounded text-xs font-bold mb-1">오후관광</span><br><span class="font-bold">삿포로 예술의 숲 (Sapporo Art Park)</span>
+                                <div class="review-box"><strong>📸 추천:</strong> 골프장 인근의 드넓은 야외 조각 미술관. 산책하며 예술 작품을 감상하기 좋습니다.</div>
+                            </td>
+                            <td class="p-3 font-medium">입장료 ¥700</td>
+                            <td class="p-3 text-center"><a href="#" class="text-purple-500 hover:underline">🗺️ 골프장 근접</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">18:00</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded text-xs font-bold mb-1">저녁식사</span><br><span class="font-bold">에니와 '토리도리' (야키토리 전문점)</span>
+                                <div class="review-box"><strong>📝 후기:</strong> 숙소로 복귀 후 시원한 맥주와 함께 즐기는 꼬치구이. 가성비 최고의 이자카야입니다.</div>
+                            </td>
+                            <td class="p-3 font-medium">약 ¥3,500<br>
+                            </td>
+                            <td class="p-3 text-center"><a href="#" class="text-blue-500 hover:underline">🗺️ 숙소 인근</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Day 5 -->
+        <section id="day5">
+            <div class="flex items-center gap-3 mb-4"><span class="bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm font-bold">라운딩 4 (36홀)</span><h2 class="text-2xl font-bold">6월 1일 (월)</h2></div>
+
+            <div class="mb-4 bg-sky-50 rounded-xl p-4 border border-sky-100">
+                <p class="font-bold text-sky-800 mb-1">🌤️ 오늘의 날씨: 맑음 (12℃ / 20℃)</p>
+                <p class="text-xs text-sky-700">👕 <b>옷차림 팁:</b> 오늘은 36홀 강행군입니다! 여분의 장갑과 양말을 준비하시고, 선크림을 주기적으로 덧발라주세요.</p>
+            </div>
+
+            <div class="overflow-x-auto shadow-sm rounded-xl border border-gray-200">
+                <table class="schedule-table w-full text-left bg-white">
+                    <thead class="bg-gray-100 text-gray-700">
+                        <tr><th class="p-3 w-1/6 whitespace-nowrap">시간</th><th class="p-3 w-2/6">일정 & 리뷰</th><th class="p-3 w-1/6 whitespace-nowrap">예상금액</th><th class="p-3 w-2/6 text-center whitespace-nowrap">비고 (지도)</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 text-sm">
+                        <tr class="hover:bg-gray-50 transition bg-blue-50/40">
+                            <td class="p-3 font-bold text-blue-800">06:20</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-xs font-bold mb-1">이동</span><br><span class="font-bold">숙소 출발</span>
+                            </td>
+                            <td class="p-3">
+                                <div class="space-y-1">
+                                    <span class="inline-block text-[11px] text-emerald-600 font-bold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-100">⛽ 주유 약 ¥400</span><br>
+                                    <span class="inline-block text-[11px] text-sky-600 font-bold bg-sky-50 px-1.5 py-0.5 rounded border border-sky-100">🛣️ 톨비 약 ¥500</span>
+                                </div>
+                            </td>
+                            <td class="p-3 text-center text-xs text-gray-500">도착 30분 전 계산</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">07:28 / 07:35<br>~ 15:30</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold mb-1">골프 (36홀)</span><br><span class="font-bold">뉴 치토세 컨트리 클럽 [PGM] (점심 미포함)</span>
+                                <div class="review-box"><strong>⛳ 코스:</strong> 하마나스 코스 IN 시작. 아름다운 자연 경관 속 넓고 평탄한 홋카이도의 전형적인 코스. 36홀 라운딩으로 체력 안배가 중요합니다.</div>
+                            </td>
+                            <td class="p-3 font-bold text-emerald-700">¥12,500<br><span class="text-xs text-rose-500 mt-1 inline-block">(2인: ¥25,000)</span></td>
+                            <td class="p-3 text-center"><a href="https://maps.app.goo.gl/wkWsxpeRxqeRBvwa7" target="_blank" class="text-emerald-600 hover:underline">🗺️ 골프장 이동</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">12:00 (예상)</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded text-xs font-bold mb-1">점심식사</span><br><span class="font-bold">라마이 카레</span>
+                                <div class="review-box"><strong>📝 후기:</strong> 18홀 종료 후 클럽하우스에서 휴식 및 중식. 체력 회복을 위해 고기류 메뉴를 추천합니다.</div>
+                            </td>
+                            <td class="p-3 font-medium">약 ¥2,200</td>
+                            <td class="p-3 text-center text-gray-400">골프장 내</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">17:00</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-purple-100 text-purple-700 px-2 py-0.5 rounded text-xs font-bold mb-1">휴식/관광</span><br><span class="font-bold">치토세 시내 이동 및 사케 양조장 투어 (치토세츠루) 또는 휴식</span>
+                            </td>
+                            <td class="p-3 font-medium">자유지출</td>
+                            <td class="p-3 text-center"><a href="#" class="text-purple-500 hover:underline">🗺️ 치토세 방면</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">18:30</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded text-xs font-bold mb-1">저녁식사</span><br><span class="font-bold">스시 잔마이 치토세점 (또는 해산물 이자카야)</span>
+                                <div class="review-box"><strong>📝 후기:</strong> 36홀 라운딩의 피로를 풀어줄 신선하고 퀄리티 높은 스시 저녁식사.</div>
+                            </td>
+                            <td class="p-3 font-medium">약 ¥4,500<br>
+                            </td>
+                            <td class="p-3 text-center"><a href="#" class="text-blue-500 hover:underline">🗺️ 숙소 복귀</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Day 6 -->
+        <section id="day6">
+            <div class="flex items-center gap-3 mb-4"><span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-bold">라운딩 5</span><h2 class="text-2xl font-bold">6월 2일 (화)</h2></div>
+            
+            <div class="mb-4 bg-sky-50 rounded-xl p-4 border border-sky-100">
+                <p class="font-bold text-sky-800 mb-1">🌤️ 오늘의 날씨: 맑음 (14℃ / 22℃)</p>
+            </div>
+
+            <div class="overflow-x-auto shadow-sm rounded-xl border border-gray-200">
+                <table class="schedule-table w-full text-left bg-white">
+                    <thead class="bg-gray-100 text-gray-700">
+                        <tr><th class="p-3 w-1/6 whitespace-nowrap">시간</th><th class="p-3 w-2/6">일정 & 리뷰</th><th class="p-3 w-1/6 whitespace-nowrap">예상금액</th><th class="p-3 w-2/6 text-center whitespace-nowrap">비고 (지도)</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 text-sm">
+                        <tr class="hover:bg-gray-50 transition bg-blue-50/40">
+                            <td class="p-3 font-bold text-blue-800">06:50</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-xs font-bold mb-1">이동</span><br><span class="font-bold">숙소 출발</span>
+                            </td>
+                            <td class="p-3">
+                                <div class="space-y-1">
+                                    <span class="inline-block text-[11px] text-emerald-600 font-bold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-100">⛽ 주유 약 ¥400</span><br>
+                                    <span class="inline-block text-[11px] text-sky-600 font-bold bg-sky-50 px-1.5 py-0.5 rounded border border-sky-100">🛣️ 톨비 약 ¥500</span>
+                                </div>
+                            </td>
+                            <td class="p-3 text-center text-xs text-gray-500">도착 40분 전 계산</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">08:07 / 08:14</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded text-xs font-bold mb-1">골프</span><br><span class="font-bold">치토세 공항 컨트리 클럽 (백조 코스)</span>
+                                <div class="review-box"><strong>⛳ 코스:</strong> 숲과 물이 조화롭게 어우러진 코스. 어제 36홀의 피로를 풀며 가볍고 편안하게 칠 수 있는 구장입니다. 가성비가 매우 훌륭합니다.</div>
+                            </td>
+                            <td class="p-3 font-bold text-emerald-700">¥5,500<br><span class="text-xs text-rose-500 mt-1 inline-block">(2인: ¥11,000)</span></td>
+                            <td class="p-3 text-center"><a href="https://maps.app.goo.gl/owYTim5JrKddwaKE9" target="_blank" class="text-emerald-600 hover:underline">🗺️ 골프장 이동</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">13:30</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded text-xs font-bold mb-1">점심식사</span><br><span class="font-bold">클럽하우스 중식</span>
+                            </td>
+                            <td class="p-3 font-medium">약 ¥2,000</td>
+                            <td class="p-3 text-center"><a href="https://maps.app.goo.gl/2feTNt8WZDf5BuBv5" class="text-purple-500 hover:underline">🗺️ 공항인근 </a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">15:30</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-purple-100 text-purple-700 px-2 py-0.5 rounded text-xs font-bold mb-1">오후관광</span><br><span class="font-bold">미츠이 아울렛 파크 삿포로 키타히로시마</span>
+                                <div class="review-box"><strong>📸 추천:</strong> 골프 브랜드(테일러메이드, 캘러웨이 등) 및 스포츠, 패션 브랜드 쇼핑. 골프 용품을 득템할 수 있는 찬스!</div>
+                            </td>
+                            <td class="p-3 font-medium">자유지출<br>
+                                <div class="mt-1 space-y-1">
+                                    <span class="inline-block text-[11px] text-emerald-600 font-bold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-100">⛽ 주유 약 ¥500</span>
+                                </div>
+                            </td>
+                            <td class="p-3 text-center"><a href="#" class="text-purple-500 hover:underline">🗺️ 차량 30분 이동</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">18:30</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded text-xs font-bold mb-1">저녁식사</span><br><span class="font-bold">토쿠쥬 (Tokuju) 키타히로시마점</span>
+                                <div class="review-box"><strong>📝 후기:</strong> 아울렛 쇼핑 후 인근에서 즐기는 야키니쿠. 와규 무한리필이나 질 좋은 단품 메뉴 추천.</div>
+                            </td>
+                            <td class="p-3 font-medium">약 ¥4,500<br>
+                                <div class="mt-1 space-y-1">
+                                    <span class="inline-block text-[11px] text-emerald-600 font-bold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-100">⛽ 주유 약 ¥300</span>
+                                </div>
+                            </td>
+                            <td class="p-3 text-center"><a href="#" class="text-blue-500 hover:underline">🗺️ 숙소 복귀</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Day 7 -->
+        <section id="day7">
+            <div class="flex items-center gap-3 mb-4"><span class="bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm font-bold">라운딩 6 (36홀)</span><h2 class="text-2xl font-bold">6월 3일 (수)</h2></div>
+
+            <div class="mb-4 bg-sky-50 rounded-xl p-4 border border-sky-100">
+                <p class="font-bold text-sky-800 mb-1">⛅ 오늘의 날씨: 구름조금 (12℃ / 19℃)</p>
+                <p class="text-xs text-sky-700">👕 <b>옷차림 팁:</b> 두 번째 36홀 라운딩 날입니다. 아침 저녁으로 쌀쌀할 수 있으니 바람막이를 반드시 지참하세요.</p>
+            </div>
+
+            <div class="overflow-x-auto shadow-sm rounded-xl border border-gray-200">
+                <table class="schedule-table w-full text-left bg-white">
+                    <thead class="bg-gray-100 text-gray-700">
+                        <tr><th class="p-3 w-1/6 whitespace-nowrap">시간</th><th class="p-3 w-2/6">일정 & 리뷰</th><th class="p-3 w-1/6 whitespace-nowrap">예상금액</th><th class="p-3 w-2/6 text-center whitespace-nowrap">비고 (지도)</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 text-sm">
+                        <tr class="hover:bg-gray-50 transition bg-blue-50/40">
+                            <td class="p-3 font-bold text-blue-800">06:25</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-xs font-bold mb-1">이동</span><br><span class="font-bold">숙소 출발</span>
+                            </td>
+                            <td class="p-3">
+                                <div class="space-y-1">
+                                    <span class="inline-block text-[11px] text-emerald-600 font-bold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-100">⛽ 주유 약 ¥300</span>
+                                </div>
+                            </td>
+                            <td class="p-3 text-center text-xs text-gray-500">도착 40분 전 계산</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">07:35 / 07:42<br>~ 15:30</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold mb-1">골프 (36홀)</span><br><span class="font-bold">그레이트 삿포로 G.C (아웃코스 시작)</span>
+                                <div class="review-box"><strong>⛳ 코스:</strong> 자연의 기복을 그대로 살린 구릉 코스로 페어웨이가 비교적 넓어 드라이버를 시원하게 칠 수 있습니다. 36홀로 마음껏 스윙을 뽐내세요!</div>
+                            </td>
+                            <td class="p-3 font-bold text-emerald-700">¥10,190<br><span class="text-xs text-rose-500 mt-1 inline-block">(2인: ¥20,380)</span></td>
+                            <td class="p-3 text-center"><a href="https://maps.app.goo.gl/cV4u4v4oDrmivfWW9" target="_blank" class="text-emerald-600 hover:underline">🗺️ 골프장 이동</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">12:00 (예상)</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded text-xs font-bold mb-1">점심식사</span><br><span class="font-bold">클럽하우스 레스토랑</span>
+                            </td>
+                            <td class="p-3 font-medium">약 ¥2,200</td>
+                            <td class="p-3 text-center text-gray-400">골프장 내</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">16:30</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-purple-100 text-purple-700 px-2 py-0.5 rounded text-xs font-bold mb-1">오후관광</span><br><span class="font-bold">돈키호테 메가 에니와점 쇼핑 및 휴식</span>
+                                <div class="review-box"><strong>📸 추천:</strong> 후반 일정을 위한 휴식 및 귀국 지인 선물을 미리 구매하기 좋은 일정.</div>
+                            </td>
+                            <td class="p-3 font-medium">자유지출<br>
+                                <div class="mt-1 space-y-1">
+                                    <span class="inline-block text-[11px] text-emerald-600 font-bold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-100">⛽ 주유 약 ¥300</span>
+                                </div>
+                            </td>
+                            <td class="p-3 text-center"><a href="#" class="text-purple-500 hover:underline">🗺️ 숙소 인근</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">18:30</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded text-xs font-bold mb-1">저녁식사</span><br><span class="font-bold">우나기(장어) 전문점 '우나기노 카도야'</span>
+                                <div class="review-box"><strong>📝 후기:</strong> 36홀 라운딩 후 스테미나 보충에 최고! 숯불에 구워낸 부드러운 장어 덮밥(우나쥬) 추천.</div>
+                            </td>
+                            <td class="p-3 font-medium">약 ¥4,500</td>
+                            <td class="p-3 text-center"><a href="#" class="text-blue-500 hover:underline">🗺️ 차량/도보 이동</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Day 8 -->
+        <section id="day8">
+            <div class="flex items-center gap-3 mb-4"><span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-bold">라운딩 7</span><h2 class="text-2xl font-bold">6월 4일 (목)</h2></div>
+
+            <div class="mb-4 bg-sky-50 rounded-xl p-4 border border-sky-100">
+                <p class="font-bold text-sky-800 mb-1">☀️ 오늘의 날씨: 맑음 (13℃ / 21℃)</p>
+            </div>
+
+            <div class="overflow-x-auto shadow-sm rounded-xl border border-gray-200">
+                <table class="schedule-table w-full text-left bg-white">
+                    <thead class="bg-gray-100 text-gray-700">
+                        <tr><th class="p-3 w-1/6 whitespace-nowrap">시간</th><th class="p-3 w-2/6">일정 & 리뷰</th><th class="p-3 w-1/6 whitespace-nowrap">예상금액</th><th class="p-3 w-2/6 text-center whitespace-nowrap">비고 (지도)</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 text-sm">
+                        <tr class="hover:bg-gray-50 transition bg-blue-50/40">
+                            <td class="p-3 font-bold text-blue-800">07:00</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-xs font-bold mb-1">이동</span><br><span class="font-bold">숙소 출발 (루스츠 방면 장거리)</span>
+                            </td>
+                            <td class="p-3">
+                                <div class="space-y-1">
+                                    <span class="inline-block text-[11px] text-emerald-600 font-bold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-100">⛽ 주유 약 ¥1,000</span><br>
+                                    <span class="inline-block text-[11px] text-sky-600 font-bold bg-sky-50 px-1.5 py-0.5 rounded border border-sky-100">🛣️ 톨비 무료(시코츠호 경유)</span>
+                                </div>
+                            </td>
+                            <td class="p-3 text-center text-xs text-gray-500">차량 약 1시간 30분 소요</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">09:03 / 09:10</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded text-xs font-bold mb-1">골프</span><br><span class="font-bold">루스츠 리조트 골프 72 (이즈미카와 코스, 점심미포함)</span>
+                                <div class="review-box"><strong>⛳ 코스:</strong> 요테이산을 바라보며 치는 광활한 리조트 코스. 드라이버를 호쾌하게 날리기 좋은 아웃/인 코스의 절묘한 레이아웃이 돋보입니다.</div>
+                            </td>
+                            <td class="p-3 font-bold text-emerald-700">¥7,500<br><span class="text-xs text-rose-500 mt-1 inline-block">(2인: ¥15,000)</span></td>
+                            <td class="p-3 text-center"><a href="https://maps.app.goo.gl/gfRpao4TnoLGK5Ns5" target="_blank" class="text-emerald-600 hover:underline">🗺️ 골프장 이동</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">14:30</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded text-xs font-bold mb-1">점심식사</span><br><span class="font-bold">루스츠 리조트 내 식당가 또는 인근 소바집</span>
+                            </td>
+                            <td class="p-3 font-medium">약 ¥2,000</td>
+                            <td class="p-3 text-center text-gray-400">루스츠 리조트 인근</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">16:00</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-purple-100 text-purple-700 px-2 py-0.5 rounded text-xs font-bold mb-1">오후관광</span><br><span class="font-bold">도야호 사이로 전망대 (Lake Toya) 또는 후키다시 공원</span>
+                                <div class="review-box"><strong>📸 추천:</strong> 루스츠까지 온 김에 광활한 도야호수의 절경을 감상하거나 쿄고쿠 명수(후키다시 공원)에서 깨끗한 용천수를 마셔보세요.</div>
+                            </td>
+                            <td class="p-3 font-medium">무료<br>
+                                <div class="mt-1 space-y-1">
+                                    <span class="inline-block text-[11px] text-emerald-600 font-bold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-100">⛽ 주유 약 ¥1,000</span>
+                                </div>
+                            </td>
+                            <td class="p-3 text-center"><a href="#" class="text-purple-500 hover:underline">🗺️ 귀가 동선 고려</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">19:00</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded text-xs font-bold mb-1">저녁식사</span><br><span class="font-bold">에니와 로컬 이자카야 '카미카마에'</span>
+                                <div class="review-box"><strong>📝 후기:</strong> 장거리 이동 후 숙소 근처에서 맛보는 홋카이도 제철 해산물과 로컬 사케.</div>
+                            </td>
+                            <td class="p-3 font-medium">약 ¥4,500<br>
+                            </td>
+                            <td class="p-3 text-center"><a href="#" class="text-blue-500 hover:underline">🗺️ 숙소 복귀 후 도보</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Day 9 -->
+        <section id="day9">
+            <div class="flex items-center gap-3 mb-4"><span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-bold">라운딩 8</span><h2 class="text-2xl font-bold">6월 5일 (금)</h2></div>
+
+            <div class="mb-4 bg-sky-50 rounded-xl p-4 border border-sky-100">
+                <p class="font-bold text-sky-800 mb-1">⛅ 오늘의 날씨: 구름조금 (14℃ / 21℃)</p>
+                <p class="text-xs text-sky-700">👕 <b>옷차림 팁:</b> 여행의 마지막 정규 라운딩입니다. 일교차가 크지 않아 쾌적하게 플레이 가능합니다.</p>
+            </div>
+
+            <div class="overflow-x-auto shadow-sm rounded-xl border border-gray-200">
+                <table class="schedule-table w-full text-left bg-white">
+                    <thead class="bg-gray-100 text-gray-700">
+                        <tr><th class="p-3 w-1/6 whitespace-nowrap">시간</th><th class="p-3 w-2/6">일정 & 리뷰</th><th class="p-3 w-1/6 whitespace-nowrap">예상금액</th><th class="p-3 w-2/6 text-center whitespace-nowrap">비고 (지도)</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 text-sm">
+                        <tr class="hover:bg-gray-50 transition bg-blue-50/40">
+                            <td class="p-3 font-bold text-blue-800">06:00</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-xs font-bold mb-1">이동</span><br><span class="font-bold">숙소 출발 (토베츠 방면)</span>
+                            </td>
+                            <td class="p-3">
+                                <div class="space-y-1">
+                                    <span class="inline-block text-[11px] text-emerald-600 font-bold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-100">⛽ 주유 약 ¥800</span><br>
+                                    <span class="inline-block text-[11px] text-sky-600 font-bold bg-sky-50 px-1.5 py-0.5 rounded border border-sky-100">🛣️ 톨비 약 ¥1,500</span>
+                                </div>
+                            </td>
+                            <td class="p-3 text-center text-xs text-gray-500">차량 약 1시간 15분</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">07:35 / 07:42</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded text-xs font-bold mb-1">골프</span><br><span class="font-bold">해피 밸리 골프 클럽 삿포로 (아오야마 코스, 점심미포함)</span>
+                                <div class="review-box"><strong>⛳ 코스:</strong> 삿포로 북쪽에 위치한 웅대한 스케일의 구장. 아름다운 자작나무와 뚜렷한 언듈레이션이 특징으로, 도전 정신을 자극하는 매력적인 코스입니다.</div>
+                            </td>
+                            <td class="p-3 font-bold text-emerald-700">¥8,300<br><span class="text-xs text-rose-500 mt-1 inline-block">(2인: ¥16,600)</span></td>
+                            <td class="p-3 text-center"><a href="https://maps.app.goo.gl/MBaTHjfgJfjMnJ3r8" target="_blank" class="text-emerald-600 hover:underline">🗺️ 골프장 이동</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">13:30</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded text-xs font-bold mb-1">점심식사</span><br><span class="font-bold">클럽하우스 레스토랑</span>
+                            </td>
+                            <td class="p-3 font-medium">약 ¥2,200</td>
+                            <td class="p-3 text-center text-gray-400">골프장 내</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">15:30</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-purple-100 text-purple-700 px-2 py-0.5 rounded text-xs font-bold mb-1">오후관광</span><br><span class="font-bold">모에레누마 공원 (삿포로 복귀 길)</span>
+                                <div class="review-box"><strong>📸 추천:</strong> 이사무 노구치가 설계한 예술적인 공원. 거대한 유리 피라미드와 모에레 산의 탁 트인 풍경에서 멋진 단체 사진을 남겨보세요.</div>
+                            </td>
+                            <td class="p-3 font-medium">무료<br>
+                                <div class="mt-1 space-y-1">
+                                    <span class="inline-block text-[11px] text-emerald-600 font-bold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-100">⛽ 주유 약 ¥500</span><br>
+                                    <span class="inline-block text-[11px] text-sky-600 font-bold bg-sky-50 px-1.5 py-0.5 rounded border border-sky-100">🛣️ 톨비 약 ¥800</span>
+                                </div>
+                            </td>
+                            <td class="p-3 text-center"><a href="#" class="text-purple-500 hover:underline">🗺️ 삿포로 북구/동구 방면</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">18:30</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded text-xs font-bold mb-1">저녁식사</span><br><span class="font-bold">카니혼케 (게 요리 전문점) 삿포로</span>
+                                <div class="review-box"><strong>📝 후기:</strong> <strong>★마지막 만찬★</strong> 홋카이도 대게, 털게, 킹크랩 코스 요리로 여행의 화려한 피날레를 장식하세요.</div>
+                            </td>
+                            <td class="p-3 font-medium">약 ¥10,000<br>
+                                <div class="mt-1 space-y-1">
+                                    <span class="inline-block text-[11px] text-emerald-600 font-bold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-100">⛽ 주유 약 ¥500</span><br>
+                                    <span class="inline-block text-[11px] text-sky-600 font-bold bg-sky-50 px-1.5 py-0.5 rounded border border-sky-100">🛣️ 톨비 약 ¥800</span>
+                                </div>
+                            </td>
+                            <td class="p-3 text-center"><a href="#" class="text-blue-500 hover:underline">🗺️ 삿포로 시내 ➔ 숙소 복귀</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Day 10 -->
+        <section id="day10">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="bg-gray-600 text-white px-3 py-1 rounded-full text-sm font-bold">라운딩 9 / 귀국일</span>
+                <h2 class="text-2xl font-bold">6월 6일 (토)</h2>
+            </div>
+            
+            <div class="overflow-x-auto shadow-sm rounded-xl border border-gray-200">
+                <table class="schedule-table w-full text-left bg-white">
+                    <thead class="bg-gray-100 text-gray-700">
+                        <tr><th class="p-3 w-1/6 whitespace-nowrap">시간</th><th class="p-3 w-2/6">일정 & 리뷰</th><th class="p-3 w-1/6 whitespace-nowrap">예상금액</th><th class="p-3 w-2/6 text-center whitespace-nowrap">비고 (지도)</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 text-sm">
+                        <tr class="hover:bg-gray-50 transition bg-blue-50/40">
+                            <td class="p-3 font-semibold text-blue-800">06:20</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-orange-100 text-orange-700 px-2 py-0.5 rounded text-xs font-bold mb-1">숙박/이동</span><br>
+                                <span class="font-bold">호텔 체크아웃 및 골프장 이동</span>
+                            </td>
+                            <td class="p-3 font-bold text-gray-800">
+                                <div class="space-y-1 mt-1">
+                                    <span class="inline-block text-[11px] text-emerald-600 font-bold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-100">⛽ 주유 약 ¥300</span>
+                                </div>
+                            </td>
+                            <td class="p-3 text-center text-gray-500">에니와 ➔ 하야키타 (약 35분)</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">07:24 / 07:31</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded text-xs font-bold mb-1">골프</span><br>
+                                <span class="font-bold">하야키타 컨트리 클럽 (Hayakita C.C)</span>
+                                <div class="review-box"><strong>⛳ 코스:</strong> 공항과 매우 가까운 명문 구장. 마지막 날 출국 전 여유 있게 즐기기 완벽한 위치와 코스 퀄리티를 자랑합니다.</div>
+                            </td>
+                            <td class="p-3 font-bold text-emerald-700">¥12,870<br><span class="text-xs text-rose-500 mt-1 inline-block">(2인: ¥25,740)</span></td>
+                            <td class="p-3 text-center"><a href="https://maps.app.goo.gl/uYdzhuaqNHHv3aBWA" target="_blank" class="text-emerald-600 hover:underline">🗺️ 골프장 위치</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">12:30</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded text-xs font-bold mb-1">점심식사</span><br>
+                                <span class="font-bold">클럽하우스 또는 신치토세 공항 식당가</span>
+                                <div class="review-box"><strong>📝 후기:</strong> 공항 내 부타동 '메이진'이나 라멘 도장 등 먹거리가 매우 훌륭합니다.</div>
+                            </td>
+                            <td class="p-3 font-medium">약 ¥2,000</td>
+                            <td class="p-3 text-center"><a href="#" class="text-blue-500 hover:underline">🗺️ 공항 터미널 내</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">14:00</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-xs font-bold mb-1">이동</span><br>
+                                <span class="font-bold">미쓰비시 델리카 (Mitsubishi Delica) 렌터카 반납</span>
+                                <div class="review-box"><strong>⚠️ 주의:</strong> 반납 전 지정 주유소에서 반드시 '가득 주유(만탄)' 영수증을 챙기세요.</div>
+                            </td>
+                            <td class="p-3 font-medium">마지막 만탄 주유<br>약 ¥2,000</td>
+                            <td class="p-3 text-center"><a href="5-chōme-3-5 Hinode, Chitose, Hokkaido 066-0017, Japan" class="text-blue-500 hover:underline">🗺️ 렌트카 지점</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">16:30 - 19:35</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded text-xs font-bold mb-1">항공</span><br>
+                                <span class="font-bold text-indigo-800">대한항공 KE770</span><br>
+                                <span class="text-xs text-gray-500">신치토세 ➔ 인천 (도착)</span>
+                            </td>
+                            <td class="p-3 font-bold text-indigo-700">왕복 포함</td>
+                            <td class="p-3 text-center text-gray-400">수고하셨습니다!</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Map Section -->
+        <section id="map" class="mt-12 bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+            <h2 class="text-2xl font-bold mb-4 flex items-center gap-2"><span class="text-3xl">🗺️</span> 전체 여정 지도</h2>
+            <div id="leaflet-map" class="w-full h-[500px] rounded-xl z-0"></div>
+        </section>
+
+        <!-- Budget Section -->
+        <section id="budget" class="mt-12 bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+            <h2 class="text-2xl font-bold mb-4 flex items-center gap-2"><span class="text-3xl">💰</span> 예상 예산 (1인 기준)</h2>
+            <p class="text-sm text-gray-600 mb-6">* 적용 환율: <strong class="text-blue-600 font-bold text-lg">100엔 = 940원</strong> (최신 환율 반영)</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- 예산 테이블 -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm border-collapse">
+                        <thead>
+                            <tr class="bg-gray-100 text-gray-700">
+                                <th class="p-3 border-b">항목</th>
+                                <th class="p-3 border-b text-right">금액 (엔화/원화)</th>
+                                <th class="p-3 border-b">비고</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            <tr>
+                                <td class="p-3 font-bold text-gray-700">✈️ 항공권 (마일리지)</td>
+                                <td class="p-3 text-right font-bold text-indigo-600">97,300 원</td>
+                                <td class="p-3 text-xs text-gray-500">45,000 마일리지 별도</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-bold text-gray-700">🚗 렌터카 (8인 1/8)</td>
+                                <td class="p-3 text-right font-bold text-red-600">68,750 원</td>
+                                <td class="p-3 text-xs text-gray-500">미쓰비시 델리카 총 55만원/8</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-bold text-gray-700">🏨 숙박 (9박, 2인 1실)</td>
+                                <td class="p-3 text-right font-bold">¥44,460<br><span class="text-xs text-gray-500">(약 417,924원)</span></td>
+                                <td class="p-3 text-xs text-gray-500">1박 약 ¥9,880</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-bold text-gray-700">⛳ 골프 (총 9회)</td>
+                                <td class="p-3 text-right font-bold">¥88,070<br><span class="text-xs text-gray-500">(약 827,858원)</span></td>
+                                <td class="p-3 text-xs text-gray-500">업데이트된 그린피 적용</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-bold text-gray-700">🍽️ 식비 및 관광</td>
+                                <td class="p-3 text-right font-bold">¥50,000<br><span class="text-xs text-gray-500">(약 470,000원)</span></td>
+                                <td class="p-3 text-xs text-gray-500">중석식, 간식, 입장료 등</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-bold text-gray-700">⛽ 주유 및 톨비 (1/8)</td>
+                                <td class="p-3 text-right font-bold">¥3,500<br><span class="text-xs text-gray-500">(약 32,900원)</span></td>
+                                <td class="p-3 text-xs text-gray-500">이동 거리 증가 반영</td>
+                            </tr>
+                            <tr class="bg-gray-50">
+                                <td class="p-3 font-extrabold text-gray-900 text-lg">💰 1인 총 합계</td>
+                                <td class="p-3 text-right font-extrabold text-blue-700 text-lg">약 1,914,732 원</td>
+                                <td class="p-3 text-xs text-gray-500">개인 쇼핑 비용 제외</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- 차트 캔버스 -->
+                <div class="flex items-center justify-center p-4">
+                    <div style="width: 100%; max-width: 350px;">
+                        <canvas id="budgetChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+    </div>
+</div>
+
+<script>
+    // Chart.js 예산 차트 렌더링
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('budgetChart').getContext('2d');
+        const budgetChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['항공권', '렌터카', '숙박', '골프', '식비/관광', '주유/톨비'],
+                datasets: [{
+                    data: [97300, 68750, 417924, 827858, 470000, 32900],
+                    backgroundColor: [
+                        '#6366f1', // 항공
+                        '#ef4444', // 렌터카
+                        '#f59e0b', // 숙박
+                        '#10b981', // 골프
+                        '#8b5cf6', // 식비
+                        '#0ea5e9'  // 주유
+                    ],
+                    borderWidth: 0,
+                    hoverOffset: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom', labels: { font: { family: "'Noto Sans KR', sans-serif" } } },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.label || '';
+                                if (label) label += ': ';
+                                if (context.parsed !== null) {
+                                    label += new Intl.NumberFormat('ko-KR', { style: 'currency', currency: 'KRW' }).format(context.parsed);
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    });
+
+    // Leaflet.js 지도 렌더링
+    document.addEventListener('DOMContentLoaded', function() {
+        // 에니와(숙소) 중심 좌표
+        const map = L.map('leaflet-map').setView([42.8833, 141.5833], 10);
+
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+            subdomains: 'abcd',
+            maxZoom: 19
+        }).addTo(map);
+
+        // 커스텀 이모지 아이콘 생성 함수
+        const createEmojiIcon = (emoji) => {
+            return L.divIcon({
+                html: `<div style="font-size: 24px; background: white; border-radius: 50%; padding: 4px; box-shadow: 0 2px 5px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; width: 32px; height: 32px;">${emoji}</div>`,
+                className: 'custom-emoji-icon',
+                iconSize: [32, 32],
+                iconAnchor: [16, 16],
+                popupAnchor: [0, -16]
+            });
+        };
+
+        // 새로 업데이트된 장소 마커 리스트
+        const locations = [
+            { name: "Fairfield Eniwa (숙소)", lat: 42.8872, lng: 141.5855, emoji: "🏨", desc: "9박 10일 베이스캠프" },
+            { name: "신치토세 공항", lat: 42.7876, lng: 141.6788, emoji: "✈️", desc: "도착 및 렌터카 인수" },
+            { name: "타루마에 CC", lat: 42.6105, lng: 141.5034, emoji: "⛳", desc: "Day 2 골프장" },
+            { name: "Uni Tobu GC", lat: 42.9839, lng: 141.8021, emoji: "⛳", desc: "Day 3 골프장" },
+            { name: "렘브란트 GC 삿포로", lat: 42.9105, lng: 141.3807, emoji: "⛳", desc: "Day 4 골프장" },
+            { name: "뉴 치토세 CC", lat: 42.8465, lng: 141.7770, emoji: "⛳", desc: "Day 5 골프장 (36홀)" },
+            { name: "치토세 공항 CC", lat: 42.7565, lng: 141.6525, emoji: "⛳", desc: "Day 6 골프장" },
+            { name: "그레이트 삿포로 GC", lat: 42.9934, lng: 141.7225, emoji: "⛳", desc: "Day 7 골프장 (36홀)" },
+            { name: "루스츠 리조트 골프 72", lat: 42.7483, lng: 140.9102, emoji: "⛳", desc: "Day 8 골프장" },
+            { name: "해피 밸리 GC", lat: 43.2677, lng: 141.4588, emoji: "⛳", desc: "Day 9 골프장" },
+            { name: "하야키타 CC", lat: 42.7562, lng: 141.8152, emoji: "⛳", desc: "Day 10 골프장" }
+        ];
+
+        // 마커 추가
+        locations.forEach(loc => {
+            L.marker([loc.lat, loc.lng], {icon: createEmojiIcon(loc.emoji)})
+             .bindPopup(`<strong>${loc.name}</strong><br><span style="font-size:12px;color:#666;">${loc.desc}</span>`)
+             .addTo(map);
+        });
+    });
+
+    // 간단한 엑셀 다운로드
+    function downloadExcel() {
+        let html = '<html><head><meta charset="UTF-8"></head><body>';
+        html += '<h2>일본 북해도 골프여행 (8인) 일정표</h2>';
+        
+        const tables = document.querySelectorAll('.schedule-table');
+        tables.forEach((table, index) => {
+            let dayText = document.querySelectorAll('section > div > h2')[index]?.innerText || `Day ${index+1}`;
+            html += `<h3>${dayText}</h3>`;
+            html += `<table border="1" style="border-collapse: collapse; text-align: left;">`;
+            html += table.innerHTML.replace(/<span.*?>(.*?)<\/span>/g, '$1')
+                                 .replace(/<div.*?>(.*?)<\/div>/g, ' ($1)')
+                                 .replace(/<a.*?>(.*?)<\/a>/g, '$1');
+            html += `</table><br><br>`;
+        });
+        
+        html += '</body></html>';
+        
+        const blob = new Blob([html], { type: 'application/vnd.ms-excel' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'hokkaido_golf_schedule.xls';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+</script>
+
+</body>
+</html>

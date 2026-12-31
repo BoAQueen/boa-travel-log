@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>일본 구마모토·아소 골프여행 (2027)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700&display=swap');
+        body { font-family: 'Noto Sans KR', sans-serif; background-color: #f8fafc; }
+        .golf-card { border-left: 6px solid #10b981; }
+        .travel-card { border-left: 6px solid #3b82f6; }
+        .flight-card { border-left: 6px solid #6366f1; }
+        .map-container { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 1rem; }
+        .map-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+        ::-webkit-scrollbar { height: 6px; width: 6px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .review-box { margin-top: 6px; padding: 8px 10px; background-color: #f8fafc; border-left: 3px solid #fbbf24; border-radius: 4px; font-size: 0.75rem; color: #475569; line-height: 1.4; }
+
+        /* 지도 버튼 활성 상태 */
+        .map-btn.active, .map-btn.active:hover { background-color: #2563eb; color: #ffffff; border-color: #2563eb; }
+
+        /* 표 최소 가로사이즈 1.5배 확대 */
+        .schedule-table { min-width: 975px !important; }
+
+        /* 상단 네비게이션 고정 시 스크롤 위치 보정 */
+        section { scroll-margin-top: 5.5rem; }
+
+        /* PDF 인쇄용 최적화 스타일 */
+        @media print {
+            body { background-color: white !important; }
+            .bg-slate-50 { background-color: white !important; }
+            .max-w-[1536px] { box-shadow: none !important; border: none !important; max-width: 100% !important; margin: 0 !important; }
+            .sticky { position: static !important; }
+            .sticky a, .sticky button { display: none !important; }
+            .schedule-table { min-width: 100% !important; }
+            .overflow-x-auto { overflow: visible !important; }
+            section { page-break-inside: avoid; margin-bottom: 20px; }
+        }
+    </style>
+</head>
+<body class="p-2 md:p-6 bg-slate-50">
+
+<div class="max-w-[1536px] mx-auto bg-white shadow-xl rounded-3xl border border-gray-100 relative">
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-green-700 to-emerald-500 p-8 text-white text-center rounded-t-3xl">
+        <div class="flex justify-start mb-4">
+            <a href="../" aria-label="BoA의 여행기록 메인으로 돌아가기" class="home-link inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/20 hover:bg-white/30 border border-white/35 text-white text-sm font-bold shadow-sm backdrop-blur-sm transition-all print:hidden">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
+                <span>BoA의 여행기록</span>
+            </a>
+        </div>
+        <h1 class="text-3xl md:text-4xl font-extrabold mb-2 text-white">⛳ 일본 구마모토·아소 골프여행</h1>
+        <p class="text-emerald-50 text-lg">2027.02.19 (금) - 2027.03.01 (월) (10박 11일 / 총 12회 라운드)</p>
+        <p class="text-xs mt-2 opacity-90">참가자: 최규원, 임영진, 김태범, 이희영, 최구영, 오동협, 조대영, 박성배 (일정별 2~6인 구성)</p>
+        <p class="text-xs mt-1 opacity-85">항공: 2/19 KE2155 (16:45~18:20) / 3/1 (19:30~21:15 인천도착) | 렌터카: Budget 렌트카 (혼다 피트) | 숙소: 2/19 호텔 비스타 · 2/20~3/1 오즈 숙소</p>
+    </div>
+
+    <!-- Sticky Navigation -->
+    <div class="sticky top-0 bg-white/90 backdrop-blur-md p-3 flex flex-nowrap gap-2 border-b overflow-x-auto scrollbar-hide z-50 shadow-sm">
+        <a href="#day0" class="shrink-0 px-4 py-2 rounded-xl border border-gray-200 bg-gray-50 hover:bg-green-600 hover:text-white hover:border-green-600 text-sm font-semibold transition-all text-gray-700">2/19 (금)</a>
+        <a href="#day1" class="shrink-0 px-4 py-2 rounded-xl border border-gray-200 bg-gray-50 hover:bg-green-600 hover:text-white hover:border-green-600 text-sm font-semibold transition-all text-gray-700">2/20 (토)</a>
+        <a href="#day2" class="shrink-0 px-4 py-2 rounded-xl border border-gray-200 bg-gray-50 hover:bg-green-600 hover:text-white hover:border-green-600 text-sm font-semibold transition-all text-gray-700">2/21 (일)</a>
+        <a href="#day3" class="shrink-0 px-4 py-2 rounded-xl border border-gray-200 bg-gray-50 hover:bg-green-600 hover:text-white hover:border-green-600 text-sm font-semibold transition-all text-gray-700">2/22 (월)</a>
+        <a href="#day4" class="shrink-0 px-4 py-2 rounded-xl border border-gray-200 bg-gray-50 hover:bg-green-600 hover:text-white hover:border-green-600 text-sm font-semibold transition-all text-gray-700">2/23 (화)</a>
+        <a href="#day5" class="shrink-0 px-4 py-2 rounded-xl border border-gray-200 bg-gray-50 hover:bg-green-600 hover:text-white hover:border-green-600 text-sm font-semibold transition-all text-gray-700">2/24 (수)</a>
+        <a href="#day6" class="shrink-0 px-4 py-2 rounded-xl border border-gray-200 bg-gray-50 hover:bg-green-600 hover:text-white hover:border-green-600 text-sm font-semibold transition-all text-gray-700">2/25 (목)</a>
+        <a href="#day7" class="shrink-0 px-4 py-2 rounded-xl border border-gray-200 bg-gray-50 hover:bg-green-600 hover:text-white hover:border-green-600 text-sm font-semibold transition-all text-gray-700">2/26 (금)</a>
+        <a href="#day8" class="shrink-0 px-4 py-2 rounded-xl border border-gray-200 bg-gray-50 hover:bg-green-600 hover:text-white hover:border-green-600 text-sm font-semibold transition-all text-gray-700">2/27 (토)</a>
+        <a href="#day9" class="shrink-0 px-4 py-2 rounded-xl border border-gray-200 bg-gray-50 hover:bg-green-600 hover:text-white hover:border-green-600 text-sm font-semibold transition-all text-gray-700">2/28 (일)</a>
+        <a href="#day10" class="shrink-0 px-4 py-2 rounded-xl border border-gray-200 bg-gray-50 hover:bg-green-600 hover:text-white hover:border-green-600 text-sm font-semibold transition-all text-gray-700">3/01 (월)</a>
+        <a href="#map" class="shrink-0 px-5 py-2 rounded-xl border bg-blue-100 text-blue-800 font-bold hover:bg-blue-600 hover:text-white transition-all ml-auto">🗺️ 구글 지도</a>
+        <a href="#budget" class="shrink-0 px-5 py-2 rounded-xl border bg-yellow-100 text-yellow-900 font-bold hover:bg-yellow-500 hover:text-white transition-all">💰 예산</a>
+        <button onclick="downloadExcel()" class="shrink-0 px-5 py-2 rounded-xl border bg-emerald-100 text-emerald-900 font-bold hover:bg-emerald-600 hover:text-white transition-all shadow-sm flex items-center gap-1">📊 엑셀다운</button>
+        <button onclick="window.print()" class="shrink-0 px-5 py-2 rounded-xl border bg-gray-800 text-white font-bold hover:bg-gray-600 transition-all shadow-sm flex items-center gap-1">🖨️ PDF다운</button>
+    </div>
+
+    <!-- Contents List -->
+    <div class="p-4 md:p-8 space-y-12 bg-white rounded-b-3xl">
+
+        <!-- 안내 배너 -->
+        <div class="bg-sky-50 rounded-xl p-4 border border-sky-100">
+            <p class="font-bold text-sky-800 mb-1">📌 시간·날씨 계산 기준 안내</p>
+            <p class="text-xs text-sky-700 leading-relaxed">
+                • <strong>출발/도착 시간:</strong> <strong>숙소 출발</strong>(이동시간 반영) → 티오프 <strong>30분 전 골프장 도착</strong> 기준.<br>
+                • <strong>숙소 안내:</strong> <strong>2/19~2/20</strong> 호텔 비스타 구마모토 에어포트 (¥9,145, 최규원·임영진 반반) / <strong>2/20~3/1</strong> 阿蘇の大自然へのアクセス抜群です ゴルフ場そばにあり 空港9分 tsmc車3分 (공항 9분·TSMC 차 3분).<br>
+                • <strong>라운딩 종료(샤워 포함):</strong> 기본 <strong>5시간 30분</strong> 소요 / <strong>점심포함</strong> 일정은 <strong>+1시간(총 6시간 30분)</strong> 적용.<br>
+                • <strong>오늘의 날씨 (2024·2025·2026년 2월 말):</strong> 구마모토 평지·아소 고원권의 2월 하순 평년 기상 특성을 바탕으로 한 참고치입니다. 실제 여행 전 최신 예보를 꼭 재확인하세요.
+            </p>
+        </div>
+
+        <!-- Day 0: 2/19 -->
+        <section id="day0">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-bold">출국일 (이동)</span>
+                <h2 class="text-2xl font-bold">2월 19일 (금)</h2>
+            </div>
+
+            <div class="overflow-x-auto shadow-sm rounded-xl border border-gray-200">
+                <table class="schedule-table w-full text-left bg-white">
+                    <thead class="bg-gray-100 text-gray-700">
+                        <tr><th class="p-3 w-1/6 whitespace-nowrap">시간</th><th class="p-3 w-2/6">일정 & 리뷰</th><th class="p-3 w-1/6 whitespace-nowrap">예상금액</th><th class="p-3 w-2/6 text-center whitespace-nowrap">비고 (지도)</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 text-sm">
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">16:45 - 18:20</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded text-xs font-bold mb-1">항공 (출국)</span><br>
+                                <span class="font-bold text-indigo-800">대한항공 KE2155</span><br>
+                                <span class="text-xs text-gray-500">인천 ICN ➔ 구마모토 KMJ</span>
+                                <div class="review-box"><strong>🕒 비행 소요:</strong> 1시간 35분<br><strong>👥 탑승:</strong> 최규원, 임영진</div>
+                            </td>
+                            <td class="p-3 font-bold text-indigo-700">항공 별도</td>
+                            <td class="p-3 text-center text-xs text-gray-500">구마모토 공항 도착 후 숙소 이동</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">18:20 이후</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-orange-100 text-orange-700 px-2 py-0.5 rounded text-xs font-bold mb-1">숙박</span><br>
+                                <span class="font-bold">호텔 비스타 구마모토 에어포트</span>
+                                <div class="review-box"><strong>🛬 입국 수속:</strong> 입국 수속 및 체크인</div>
+                            </td>
+                            <td class="p-3 font-bold text-gray-800">총 ¥9,145<br><span class="text-xs text-gray-500 font-normal">최규원 ¥4,573 / 임영진 ¥4,572</span></td>
+                            <td class="p-3 text-center text-xs text-gray-500">
+                                <div class="font-semibold text-gray-700">최규원, 임영진 (2인)</div>
+                                <div class="mt-1">익일(2/20) 07:05 Yabe Sun Valley 출발</div>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">렌터카 픽업<br><span class="text-xs text-gray-400 font-normal">영업시간: 08:00~19:00</span></td>
+                            <td class="p-3">
+                                <span class="inline-block bg-orange-100 text-orange-700 px-2 py-0.5 rounded text-xs font-bold mb-1">렌터카</span><br>
+                                <span class="font-bold">Budget 렌트카 구마모토 공항점 — 혼다 피트 (Honda Fit)</span>
+                                <div class="review-box">
+                                    <strong>🚐 찾아가는 방법 (셔틀 탑승):</strong><br>
+                                    1. 공항 도착 로비에서 <strong>터미널 D 출구</strong>로 나가 직진 → <strong>소라요카 방문자 센터</strong> 내 접수 카운터 이동 (도보 약 5분)<br>
+                                    2. 카운터에 있는 <strong>매장 연결 전화기</strong>로 연락 후, 카운터 위 <strong>번호표</strong>를 챙겨 <strong>셔틀버스 정류장</strong>으로 이동<br>
+                                    3. 무료 셔틀 탑승 후 점포로 이동 (차량 약 3분) · <strong>주소:</strong> 기쿠치군 기쿠요초 도쓰기 1364-1 / <strong>TEL:</strong> 096-340-2910 / <strong>맵코드:</strong> 29 629 001*22
+                                </div>
+                            </td>
+                            <td class="p-3 font-medium">정산표 렌트카 합산</td>
+                            <td class="p-3 text-center">
+                                <div class="text-xs text-rose-600 font-bold mb-1">※ 18:20 도착 후 19:00 마감 주의 (늦을 경우 익일 2/20 픽업 확인 필요)</div>
+                                <a href="https://www.google.com/maps/search/?api=1&query=Budget+Rent+a+Car+Kumamoto+Airport+1364-1+Totsugi" target="_blank" class="text-blue-500 hover:underline">🗺️ Budget 공항점 지도</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Day 1: 2/20 -->
+        <section id="day1">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-bold">라운딩 1 (2인)</span>
+                <h2 class="text-2xl font-bold">2월 20일 (토)</h2>
+            </div>
+            <div class="mb-4 bg-sky-50 rounded-xl p-4 border border-sky-100">
+                <p class="font-bold text-sky-800 mb-1">🌤️ 오늘의 날씨 (24·25·26년 구마모토 산간·평지 2/20 참고)</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-1 text-xs text-sky-700">
+                    <div><strong>2024년:</strong> 최저 6°C / 최고 15°C (구름 조금)</div>
+                    <div><strong>2025년:</strong> 최저 2°C / 최고 12°C (맑음)</div>
+                    <div><strong>2026년:</strong> 최저 4°C / 최고 14°C (대체로 맑음)</div>
+                </div>
+                <p class="text-xs text-sky-700 mt-1">👕 <b>옷차림 팁:</b> 기모 이너 + 니트/맨투맨 + 경량 바람막이</p>
+            </div>
+            <div class="overflow-x-auto shadow-sm rounded-xl border border-gray-200">
+                <table class="schedule-table w-full text-left bg-white">
+                    <thead class="bg-gray-100 text-gray-700">
+                        <tr><th class="p-3 w-1/6 whitespace-nowrap">시간</th><th class="p-3 w-2/6">일정 & 리뷰</th><th class="p-3 w-1/6 whitespace-nowrap">예상금액</th><th class="p-3 w-2/6 text-center whitespace-nowrap">비고 (지도)</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 text-sm">
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">07:51 / 08:21<br>~ 13:51</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded text-xs font-bold mb-1">골프</span><br>
+                                <span class="font-bold">Yabe Sun Valley Country Club</span>
+                                <div class="review-box"><strong>🕒 타임라인:</strong> 숙소출발 07:05 (약 45분 / 호텔 비스타) → 도착기준 07:51 → 티오프 08:21 → 종료예상 13:51 (5시간 30분)</div>
+                            </td>
+                            <td class="p-3 font-bold text-emerald-700">¥9,700 + ¥1,100<br><span class="text-xs text-rose-500 mt-1 inline-block">합계: ¥10,800</span></td>
+                            <td class="p-3 text-center text-xs text-gray-500">
+                                <div class="font-semibold text-gray-700">최규원, 임영진 (2인)</div>
+                                <div class="mt-1">2인 할증 ¥1,100 포함</div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Day 2: 2/21 -->
+        <section id="day2">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-bold">라운딩 2 (4인)</span>
+                <h2 class="text-2xl font-bold">2월 21일 (일)</h2>
+            </div>
+            <div class="mb-4 bg-sky-50 rounded-xl p-4 border border-sky-100">
+                <p class="font-bold text-sky-800 mb-1">🌤️ 오늘의 날씨 (24·25·26년 구마모토·마시키 2/21 참고)</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-1 text-xs text-sky-700">
+                    <div><strong>2024년:</strong> 최저 7°C / 최고 16°C (흐림)</div>
+                    <div><strong>2025년:</strong> 최저 3°C / 최고 13°C (맑음)</div>
+                    <div><strong>2026년:</strong> 최저 5°C / 최고 18°C (맑음, 큰 일교차)</div>
+                </div>
+                <p class="text-xs text-sky-700 mt-1">👕 <b>옷차림 팁:</b> 얇은 긴팔 이너 + 조끼/베스트 + 탈착식 바람막이</p>
+            </div>
+            <div class="overflow-x-auto shadow-sm rounded-xl border border-gray-200">
+                <table class="schedule-table w-full text-left bg-white">
+                    <thead class="bg-gray-100 text-gray-700">
+                        <tr><th class="p-3 w-1/6 whitespace-nowrap">시간</th><th class="p-3 w-2/6">일정 & 리뷰</th><th class="p-3 w-1/6 whitespace-nowrap">예상금액</th><th class="p-3 w-2/6 text-center whitespace-nowrap">비고 (지도)</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 text-sm">
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">09:32 / 10:02<br>~ 15:32</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded text-xs font-bold mb-1">골프</span><br>
+                                <span class="font-bold">Higo Sun Valley C.C (OUT, 점심미포함)</span>
+                                <div class="review-box"><strong>🕒 타임라인:</strong> 숙소출발 09:00 (약 30분 / 오즈 숙소) → 도착기준 09:32 → 티오프 10:02 → 종료예상 15:32 (5시간 30분)</div>
+                            </td>
+                            <td class="p-3 font-bold text-emerald-700">¥10,500</td>
+                            <td class="p-3 text-center text-xs text-gray-500">
+                                <div class="font-semibold text-gray-700">최규원, 임영진, 김태범, 이희영 (4인)</div>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">라운딩 후 (15:32~)</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded text-xs font-bold mb-1">점심식사</span><br>
+                                <span class="font-bold">아카우시동 전문점 / 로컬 정식 (니시하라·미후네 인근)</span>
+                                <div class="review-box"><strong>⭐ 참고:</strong> 마시키·미후네 방면의 <b>미후네정 향토요리·소바·돈카츠</b> 맛집을 추천합니다. 실제 방문 전 구글 지도에서 평점 및 영업시간을 확인하세요.</div>
+                            </td>
+                            <td class="p-3 font-medium">약 ¥1,500~2,500</td>
+                            <td class="p-3 text-center"><a href="https://www.google.com/maps/search/?api=1&query=restaurant+near+Higo+Sun+Valley+Country+Club+Kumamoto" target="_blank" class="text-blue-500 hover:underline">🗺️ 인근 별점순 식당 찾기</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Day 3: 2/22 -->
+        <section id="day3">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-bold">라운딩 3 (4인)</span>
+                <h2 class="text-2xl font-bold">2월 22일 (월)</h2>
+            </div>
+            <div class="mb-4 bg-sky-50 rounded-xl p-4 border border-sky-100">
+                <p class="font-bold text-sky-800 mb-1">🌤️ 오늘의 날씨 (24·25·26년 아소 권역 2/22 참고)</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-1 text-xs text-sky-700">
+                    <div><strong>2024년:</strong> 최저 4°C / 최고 13°C (구름 많음)</div>
+                    <div><strong>2025년:</strong> 최저 1°C / 최고 10°C (맑음, 쌀쌀)</div>
+                    <div><strong>2026년:</strong> 최저 3°C / 최고 13°C (맑음)</div>
+                </div>
+                <p class="text-xs text-sky-700 mt-1">👕 <b>옷차림 팁:</b> 히트텍/기모 이너 + 두꺼운 니트 + 방풍 패딩조끼</p>
+            </div>
+            <div class="overflow-x-auto shadow-sm rounded-xl border border-gray-200">
+                <table class="schedule-table w-full text-left bg-white">
+                    <thead class="bg-gray-100 text-gray-700">
+                        <tr><th class="p-3 w-1/6 whitespace-nowrap">시간</th><th class="p-3 w-2/6">일정 & 리뷰</th><th class="p-3 w-1/6 whitespace-nowrap">예상금액</th><th class="p-3 w-2/6 text-center whitespace-nowrap">비고 (지도)</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 text-sm">
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">08:29 / 08:59<br>~ 15:29</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded text-xs font-bold mb-1">골프</span><br>
+                                <span class="font-bold">Aso Green Hill C.C (OUT, 점심포함)</span>
+                                <div class="review-box"><strong>🕒 타임라인:</strong> 숙소출발 08:05 (약 20분 / 오즈 숙소) → 도착기준 08:29 → 티오프 08:59 → 종료예상 15:29 (6시간 30분 / 점심포함)</div>
+                            </td>
+                            <td class="p-3 font-bold text-emerald-700">¥7,200</td>
+                            <td class="p-3 text-center text-xs text-gray-500">
+                                <div class="font-semibold text-gray-700">최규원, 임영진, 김태범, 이희영 (4인)</div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Day 4: 2/23 -->
+        <section id="day4">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm font-bold">라운딩 4 (36홀 / 4인)</span>
+                <h2 class="text-2xl font-bold">2월 23일 (화)</h2>
+            </div>
+            <div class="mb-4 bg-sky-50 rounded-xl p-4 border border-sky-100">
+                <p class="font-bold text-sky-800 mb-1">🌤️ 오늘의 날씨 (24·25·26년 아소 하이랜드 해발 500m 2/23 참고)</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-1 text-xs text-sky-700">
+                    <div><strong>2024년:</strong> 최저 1°C / 최고 10°C (맑음)</div>
+                    <div><strong>2025년:</strong> 최저 -1°C / 최고 9°C (서리 가능)</div>
+                    <div><strong>2026년:</strong> 최저 0°C / 최고 11°C (맑음, 바람)</div>
+                </div>
+                <p class="text-xs text-sky-700 mt-1">👕 <b>옷차림 팁:</b> 발열내의 + 기모바지 + 경량패딩 + 넥워머·핫팩</p>
+            </div>
+            <div class="overflow-x-auto shadow-sm rounded-xl border border-gray-200">
+                <table class="schedule-table w-full text-left bg-white">
+                    <thead class="bg-gray-100 text-gray-700">
+                        <tr><th class="p-3 w-1/6 whitespace-nowrap">시간</th><th class="p-3 w-2/6">일정 & 리뷰</th><th class="p-3 w-1/6 whitespace-nowrap">예상금액</th><th class="p-3 w-2/6 text-center whitespace-nowrap">비고 (지도)</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 text-sm">
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">06:37 / 07:07<br>~ 11:20</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold mb-1">1R 골프</span><br>
+                                <span class="font-bold">고스기 리조트 아소 하이랜드 골프 코스 (1R · 점심미포함)</span>
+                                <div class="review-box"><strong>🕒 타임라인:</strong> 숙소출발 05:55 (약 40분 / 오즈 숙소) → 도착기준 06:37 → 1R 티오프 07:07 → 1R 종료예상 11:20 (스루 플레이)</div>
+                            </td>
+                            <td class="p-3 font-bold text-emerald-700">¥9,790</td>
+                            <td class="p-3 text-center text-xs text-gray-500">
+                                <div class="font-semibold text-gray-700">최규원, 임영진, 김태범, 이희영 (4인)</div>
+                                <div class="mt-1">임영진 예약</div>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">11:20~12:15</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded text-xs font-bold mb-1">점심식사</span><br>
+                                <span class="font-bold">고스기 리조트 아소 하이랜드 클럽하우스 레스토랑</span>
+                                <div class="review-box"><strong>🍽️ 안내:</strong> 1부(07:07)와 2부(12:30) 사이 외부 이동 없이 클럽하우스에서 식사 및 휴식을 취하는 효율적인 동선입니다.</div>
+                            </td>
+                            <td class="p-3 font-medium">약 ¥1,500~2,000</td>
+                            <td class="p-3 text-center text-xs text-gray-500">클럽하우스 내 이용</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">12:30<br>~ 18:00</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold mb-1">2R 골프</span><br>
+                                <span class="font-bold">고스기 리조트 아소 하이랜드 골프 코스 (2R)</span>
+                                <div class="review-box"><strong>🕒 타임라인:</strong> 2R 준비 12:00 → 2R 티오프 12:30 → 최종 종료(샤워) 18:00 (5시간 30분)</div>
+                            </td>
+                            <td class="p-3 font-bold text-emerald-700">¥9,790</td>
+                            <td class="p-3 text-center text-xs text-gray-500">
+                                <div class="font-semibold text-gray-700">최규원, 임영진, 김태범, 이희영 (4인)</div>
+                                <div class="mt-1">당일 합계: ¥19,580</div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Day 5: 2/24 -->
+        <section id="day5">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-bold">라운딩 5 (6인 / 2팀)</span>
+                <h2 class="text-2xl font-bold">2월 24일 (수)</h2>
+            </div>
+            <div class="mb-4 bg-sky-50 rounded-xl p-4 border border-sky-100">
+                <p class="font-bold text-sky-800 mb-1">🌤️ 오늘의 날씨 (24·25·26년 구마모토 타마나 평지 2/24 참고)</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-1 text-xs text-sky-700">
+                    <div><strong>2024년:</strong> 최저 6°C / 최고 15°C (맑음)</div>
+                    <div><strong>2025년:</strong> 최저 3°C / 최고 14°C (맑음)</div>
+                    <div><strong>2026년:</strong> 최저 5°C / 최고 16°C (구름 조금)</div>
+                </div>
+                <p class="text-xs text-sky-700 mt-1">👕 <b>옷차림 팁:</b> 긴팔 기능성 티 + 얇은 스웨터 + 바람막이</p>
+            </div>
+            <div class="overflow-x-auto shadow-sm rounded-xl border border-gray-200">
+                <table class="schedule-table w-full text-left bg-white">
+                    <thead class="bg-gray-100 text-gray-700">
+                        <tr><th class="p-3 w-1/6 whitespace-nowrap">시간</th><th class="p-3 w-2/6">일정 & 리뷰</th><th class="p-3 w-1/6 whitespace-nowrap">예상금액</th><th class="p-3 w-2/6 text-center whitespace-nowrap">비고 (지도)</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 text-sm">
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">09:04 / 09:12<br>~ 14:34 / 14:42</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded text-xs font-bold mb-1">골프</span><br>
+                                <span class="font-bold">타나마 컨트리클럽 (OUT, 점심미포함)</span>
+                                <div class="review-box"><strong>🕒 타임라인:</strong> 숙소출발 07:45 (약 50분 / 오즈 숙소) → 도착기준 08:34 → 1팀 티오프 09:04 / 2팀 티오프 09:12 (OUT) → 종료예상 14:34 / 14:42 (5시간 30분)</div>
+                            </td>
+                            <td class="p-3 font-bold text-emerald-700">¥12,600</td>
+                            <td class="p-3 text-center text-xs text-gray-500">
+                                <div class="font-semibold text-gray-700">1팀: 최규원, 최구영, 오동협 (3인)</div>
+                                <div class="font-semibold text-gray-700 mt-0.5">2팀: 김태범, 이희영, 임영진 (3인)</div>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">라운딩 후 (14:42~)</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded text-xs font-bold mb-1">점심식사</span><br>
+                                <span class="font-bold">텐킨 라멘 (天琴ラーメン) — 타마나 시내</span>
+                                <div class="review-box"><strong>⭐ 특징:</strong> 진한 돈코츠 육수에 마늘 칩을 얹어 먹는 <b>타마나 라멘</b> 대표 노포 맛집. 구마모토 라멘의 원류 중 한 곳으로 현지 평점이 높습니다.</div>
+                            </td>
+                            <td class="p-3 font-medium">약 ¥1,000~1,200</td>
+                            <td class="p-3 text-center"><a href="https://www.google.com/maps/search/?api=1&query=Tenkin+Ramen+Tamana+Kumamoto" target="_blank" class="text-blue-500 hover:underline">🗺️ 텐킨 라멘 지도</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Day 6: 2/25 -->
+        <section id="day6">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-bold">라운딩 6 (6인 / 2팀)</span>
+                <h2 class="text-2xl font-bold">2월 25일 (목)</h2>
+            </div>
+            <div class="mb-4 bg-sky-50 rounded-xl p-4 border border-sky-100">
+                <p class="font-bold text-sky-800 mb-1">🌤️ 오늘의 날씨 (24·25·26년 구마모토·오즈 2/25 참고)</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-1 text-xs text-sky-700">
+                    <div><strong>2024년:</strong> 최저 5°C / 최고 14°C (맑음)</div>
+                    <div><strong>2025년:</strong> 최저 4°C / 최고 13°C (구름 조금)</div>
+                    <div><strong>2026년:</strong> 최저 6°C / 최고 15°C (맑음)</div>
+                </div>
+                <p class="text-xs text-sky-700 mt-1">👕 <b>옷차림 팁:</b> 긴팔 이너 + 니트/맨투맨 + 경량 조끼</p>
+            </div>
+            <div class="overflow-x-auto shadow-sm rounded-xl border border-gray-200">
+                <table class="schedule-table w-full text-left bg-white">
+                    <thead class="bg-gray-100 text-gray-700">
+                        <tr><th class="p-3 w-1/6 whitespace-nowrap">시간</th><th class="p-3 w-2/6">일정 & 리뷰</th><th class="p-3 w-1/6 whitespace-nowrap">예상금액</th><th class="p-3 w-2/6 text-center whitespace-nowrap">비고 (지도)</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 text-sm">
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">08:40 / 08:48<br>~ 14:10 / 14:18</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded text-xs font-bold mb-1">골프</span><br>
+                                <span class="font-bold">Grand Champion Golf Club (점심미포함)</span>
+                                <div class="review-box"><strong>🕒 타임라인:</strong> 숙소출발 07:55 (약 15분 / 오즈 숙소) → 도착기준 08:10 → 1팀 티오프 08:40 / 2팀 티오프 08:48 → 종료예상 14:10 / 14:18 (5시간 30분)</div>
+                            </td>
+                            <td class="p-3 font-bold text-emerald-700">¥7,600 + ¥500<br><span class="text-xs text-rose-500 mt-1 inline-block">합계: ¥8,100</span></td>
+                            <td class="p-3 text-center text-xs text-gray-500">
+                                <div class="font-semibold text-gray-700">1팀: 최규원, 임영진, 조대영 (3인)</div>
+                                <div class="font-semibold text-gray-700 mt-0.5">2팀: 최구영, 박성배, 오동협 (3인)</div>
+                                <div class="mt-1">3인 할증 ¥500 포함</div>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">라운딩 후 (14:18~)</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded text-xs font-bold mb-1">점심식사</span><br>
+                                <span class="font-bold">오즈마치 / 히고오즈역 인근 돈카츠·야키니쿠·라멘 맛집</span>
+                                <div class="review-box"><strong>⭐ 참고:</strong> 그랜드 챔피언 GC와 가까운 오즈(Ozu) 상권은 식당 선택지가 넓어 6인 단체 식사에 유리합니다.</div>
+                            </td>
+                            <td class="p-3 font-medium">약 ¥1,500~2,500</td>
+                            <td class="p-3 text-center"><a href="https://www.google.com/maps/search/?api=1&query=lunch+near+Grand+Champion+Golf+Club+Ozu+Kumamoto" target="_blank" class="text-blue-500 hover:underline">🗺️ 인근 별점순 식당 찾기</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Day 7: 2/26 -->
+        <section id="day7">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm font-bold">라운딩 7 (36홀 / 6인)</span>
+                <h2 class="text-2xl font-bold">2월 26일 (금)</h2>
+            </div>
+            <div class="mb-4 bg-sky-50 rounded-xl p-4 border border-sky-100">
+                <p class="font-bold text-sky-800 mb-1">🌤️ 오늘의 날씨 (24·25·26년 아소 하이랜드 해발 500m 2/26 참고)</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-1 text-xs text-sky-700">
+                    <div><strong>2024년:</strong> 최저 2°C / 최고 11°C (흐림)</div>
+                    <div><strong>2025년:</strong> 최저 0°C / 최고 10°C (맑음)</div>
+                    <div><strong>2026년:</strong> 최저 1°C / 최고 11°C (강수 25~30%)</div>
+                </div>
+                <p class="text-xs text-sky-700 mt-1">👕 <b>옷차림 팁:</b> 발열내의 + 방풍 자켓 + 기모바지 + 여벌 양말·장갑</p>
+            </div>
+            <div class="overflow-x-auto shadow-sm rounded-xl border border-gray-200">
+                <table class="schedule-table w-full text-left bg-white">
+                    <thead class="bg-gray-100 text-gray-700">
+                        <tr><th class="p-3 w-1/6 whitespace-nowrap">시간</th><th class="p-3 w-2/6">일정 & 리뷰</th><th class="p-3 w-1/6 whitespace-nowrap">예상금액</th><th class="p-3 w-2/6 text-center whitespace-nowrap">비고 (지도)</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 text-sm">
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">06:24 / 06:54<br>~ 11:15</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold mb-1">1R 골프</span><br>
+                                <span class="font-bold">고스기 리조트 아소 하이랜드 골프 코스 (1R · 점심미포함)</span>
+                                <div class="review-box"><strong>🕒 타임라인:</strong> 숙소출발 05:40 (약 40분 / 오즈 숙소) → 도착기준 06:24 → 1R 티오프 06:54 / 07:01 → 1R 종료예상 11:15 (스루 플레이)</div>
+                            </td>
+                            <td class="p-3 font-bold text-emerald-700">¥5,940</td>
+                            <td class="p-3 text-center text-xs text-gray-500">
+                                <div class="font-semibold text-gray-700">06:54: 최규원, 임영진, 최구영</div>
+                                <div class="font-semibold text-gray-700 mt-0.5">07:01: 박성배, 오동협, 조대영</div>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">11:15~12:10</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded text-xs font-bold mb-1">점심식사</span><br>
+                                <span class="font-bold">고스기 리조트 아소 하이랜드 클럽하우스 레스토랑</span>
+                                <div class="review-box"><strong>🍽️ 안내:</strong> 1부(06:54)와 2부(12:23) 사이 외부 이동 없이 클럽하우스에서 식사 후 여유롭게 2부를 준비합니다.</div>
+                            </td>
+                            <td class="p-3 font-medium">약 ¥1,500~2,000</td>
+                            <td class="p-3 text-center text-xs text-gray-500">클럽하우스 내 이용</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">12:23 / 12:30<br>~ 17:53~18:00</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold mb-1">2R 골프</span><br>
+                                <span class="font-bold">고스기 리조트 아소 하이랜드 골프 코스 (2R)</span>
+                                <div class="review-box"><strong>🕒 타임라인:</strong> 2R 준비 11:53 → 2R 티오프 12:23 / 12:30 → 최종 종료(샤워) 17:53~18:00 (5시간 30분)</div>
+                            </td>
+                            <td class="p-3 font-bold text-emerald-700">¥5,940</td>
+                            <td class="p-3 text-center text-xs text-gray-500">
+                                <div class="font-semibold text-gray-700">12:23: 최규원, 임영진, 박성배</div>
+                                <div class="font-semibold text-gray-700 mt-0.5">12:30: 최구영, 오동협, 조대영</div>
+                                <div class="mt-1">당일 합계: ¥11,880</div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Day 8: 2/27 -->
+        <section id="day8">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-bold">라운딩 8 (6인 / 2팀)</span>
+                <h2 class="text-2xl font-bold">2월 27일 (토)</h2>
+            </div>
+            <div class="mb-4 bg-sky-50 rounded-xl p-4 border border-sky-100">
+                <p class="font-bold text-sky-800 mb-1">🌤️ 오늘의 날씨 (24·25·26년 아소 권역 2/27 참고)</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-1 text-xs text-sky-700">
+                    <div><strong>2024년:</strong> 최저 4°C / 최고 13°C (맑음)</div>
+                    <div><strong>2025년:</strong> 최저 2°C / 최고 12°C (구름 조금)</div>
+                    <div><strong>2026년:</strong> 최저 4°C / 최고 14°C (맑음)</div>
+                </div>
+                <p class="text-xs text-sky-700 mt-1">👕 <b>옷차림 팁:</b> 히트텍/기능성 이너 + 니트 + 경량패딩 조끼</p>
+            </div>
+            <div class="overflow-x-auto shadow-sm rounded-xl border border-gray-200">
+                <table class="schedule-table w-full text-left bg-white">
+                    <thead class="bg-gray-100 text-gray-700">
+                        <tr><th class="p-3 w-1/6 whitespace-nowrap">시간</th><th class="p-3 w-2/6">일정 & 리뷰</th><th class="p-3 w-1/6 whitespace-nowrap">예상금액</th><th class="p-3 w-2/6 text-center whitespace-nowrap">비고 (지도)</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 text-sm">
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">07:49 / 08:03<br>~ 13:19 / 13:33</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded text-xs font-bold mb-1">골프</span><br>
+                                <span class="font-bold">Aso Green Hill C.C (OUT, 점심미포함)</span>
+                                <div class="review-box"><strong>🕒 타임라인:</strong> 숙소출발 06:55 (약 20분 / 오즈 숙소) → 도착기준 07:19 → 1팀 티오프 07:49 / 2팀 티오프 08:03 → 종료예상 13:19 / 13:33 (5시간 30분)</div>
+                            </td>
+                            <td class="p-3 font-bold text-emerald-700">¥8,500 + ¥330<br><span class="text-xs text-rose-500 mt-1 inline-block">합계: ¥8,830</span></td>
+                            <td class="p-3 text-center text-xs text-gray-500">
+                                <div class="font-semibold text-gray-700">1팀: 최규원, 임영진, 최구영 (3인)</div>
+                                <div class="font-semibold text-gray-700 mt-0.5">2팀: 박성배, 오동협, 조대영 (3인)</div>
+                                <div class="mt-1">3인 할증 ¥330 포함</div>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">라운딩 후 (13:33~)</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded text-xs font-bold mb-1">점심식사</span><br>
+                                <span class="font-bold">미나미아소·니시하라 인근 소바 / 아카우시 정식</span>
+                                <div class="review-box"><strong>⭐ 참고:</strong> 미나미아소 지역은 전망 좋은 <b>수제 소바</b> 전문점과 카페가 많아 라운딩 후 여유롭게 식사하기 좋습니다.</div>
+                            </td>
+                            <td class="p-3 font-medium">약 ¥1,500~2,500</td>
+                            <td class="p-3 text-center"><a href="https://www.google.com/maps/search/?api=1&query=soba+restaurant+near+Aso+Green+Hill+Country+Club" target="_blank" class="text-blue-500 hover:underline">🗺️ 인근 별점순 식당 찾기</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Day 9: 2/28 -->
+        <section id="day9">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-bold">라운딩 9 (6인 / 2팀)</span>
+                <h2 class="text-2xl font-bold">2월 28일 (일)</h2>
+            </div>
+            <div class="mb-4 bg-sky-50 rounded-xl p-4 border border-sky-100">
+                <p class="font-bold text-sky-800 mb-1">🌤️ 오늘의 날씨 (24·25·26년 구마모토 북구 우에키 2/28 참고)</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-1 text-xs text-sky-700">
+                    <div><strong>2024년:</strong> 최저 6°C / 최고 16°C (구름 조금)</div>
+                    <div><strong>2025년:</strong> 최저 4°C / 최고 15°C (맑음)</div>
+                    <div><strong>2026년:</strong> 최저 7°C / 최고 17°C (맑음, 온화)</div>
+                </div>
+                <p class="text-xs text-sky-700 mt-1">👕 <b>옷차림 팁:</b> 긴팔 카라티 + 얇은 가디건/니트 (오후 겉옷 탈의 가능)</p>
+            </div>
+            <div class="overflow-x-auto shadow-sm rounded-xl border border-gray-200">
+                <table class="schedule-table w-full text-left bg-white">
+                    <thead class="bg-gray-100 text-gray-700">
+                        <tr><th class="p-3 w-1/6 whitespace-nowrap">시간</th><th class="p-3 w-2/6">일정 & 리뷰</th><th class="p-3 w-1/6 whitespace-nowrap">예상금액</th><th class="p-3 w-2/6 text-center whitespace-nowrap">비고 (지도)</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 text-sm">
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">09:59<br>~ 15:29</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded text-xs font-bold mb-1">골프</span><br>
+                                <span class="font-bold">키타야마 C.C (1팀 OUT · 2팀 IN, 점심미포함)</span>
+                                <div class="review-box"><strong>🕒 타임라인:</strong> 숙소출발 08:50 (약 35분 / 오즈 숙소) → 도착기준 09:29 → 1팀(OUT) / 2팀(IN) 티오프 09:59 → 종료예상 15:29 (5시간 30분)</div>
+                            </td>
+                            <td class="p-3 font-bold text-emerald-700">¥12,000 + ¥550<br><span class="text-xs text-rose-500 mt-1 inline-block">합계: ¥12,550</span></td>
+                            <td class="p-3 text-center text-xs text-gray-500">
+                                <div class="font-semibold text-gray-700">1팀: 최규원, 임영진, 조대영 (3인)</div>
+                                <div class="font-semibold text-gray-700 mt-0.5">2팀: 최구영, 박성배, 오동협 (3인)</div>
+                                <div class="mt-1">3인 할증 ¥550 포함</div>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">라운딩 후 (15:29~)</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded text-xs font-bold mb-1">점심식사</span><br>
+                                <span class="font-bold">우에키(植木) 인근 라멘·정식 / 야키니쿠</span>
+                                <div class="review-box"><strong>⭐ 참고:</strong> 키타야마 C.C가 위치한 구마모토 북구(우에키) 방면의 평점 높은 로컬 식당을 바로 확인할 수 있습니다.</div>
+                            </td>
+                            <td class="p-3 font-medium">약 ¥1,500~2,500</td>
+                            <td class="p-3 text-center"><a href="https://www.google.com/maps/search/?api=1&query=restaurant+near+Kitayama+Country+Club+Kumamoto" target="_blank" class="text-blue-500 hover:underline">🗺️ 인근 별점순 식당 찾기</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Day 10: 3/1 -->
+        <section id="day10">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="bg-gray-600 text-white px-3 py-1 rounded-full text-sm font-bold">라운딩 10 (4인 / 최종일)</span>
+                <h2 class="text-2xl font-bold">3월 1일 (월)</h2>
+            </div>
+            <div class="mb-4 bg-sky-50 rounded-xl p-4 border border-sky-100">
+                <p class="font-bold text-sky-800 mb-1">🌤️ 오늘의 날씨 (24·25·26년 구마모토·오즈 3/1 참고)</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-1 text-xs text-sky-700">
+                    <div><strong>2024년:</strong> 최저 6°C / 최고 15°C (맑음)</div>
+                    <div><strong>2025년:</strong> 최저 5°C / 최고 16°C (구름 조금)</div>
+                    <div><strong>2026년:</strong> 최저 7°C / 최고 18°C (맑음, 초봄)</div>
+                </div>
+                <p class="text-xs text-sky-700 mt-1">👕 <b>옷차림 팁:</b> 긴팔 기능성 티 + 얇은 베스트/바람막이</p>
+            </div>
+            <div class="overflow-x-auto shadow-sm rounded-xl border border-gray-200">
+                <table class="schedule-table w-full text-left bg-white">
+                    <thead class="bg-gray-100 text-gray-700">
+                        <tr><th class="p-3 w-1/6 whitespace-nowrap">시간</th><th class="p-3 w-2/6">일정 & 리뷰</th><th class="p-3 w-1/6 whitespace-nowrap">예상금액</th><th class="p-3 w-2/6 text-center whitespace-nowrap">비고 (지도)</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 text-sm">
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">07:38 / 08:08<br>~ 13:38</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded text-xs font-bold mb-1">골프</span><br>
+                                <span class="font-bold">Grand Champion Golf Club (OUT)</span>
+                                <div class="review-box"><strong>🕒 타임라인:</strong> 숙소출발 07:20 (약 15분 / 오즈 숙소) → 도착기준 07:38 → 티오프 08:08 (OUT) → 종료예상 13:38 (5시간 30분)</div>
+                            </td>
+                            <td class="p-3 font-bold text-emerald-700">¥7,600</td>
+                            <td class="p-3 text-center text-xs text-gray-500">
+                                <div class="font-semibold text-gray-700">최규원, 임영진, 최구영, 오동협 (4인)</div>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">13:38 이후 ~ 17:30경</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-orange-100 text-orange-700 px-2 py-0.5 rounded text-xs font-bold mb-1">렌터카 반납</span><br>
+                                <span class="font-bold">Budget 렌트카 구마모토 공항점 (혼다 피트)</span>
+                                <div class="review-box"><strong>📌 반납 절차:</strong> 매장(기쿠치군 기쿠요초 도쓰기 1364-1)으로 직접 반납 및 정산 완료 후, 매장 셔틀버스를 타고 공항 터미널로 이동 (약 3분 소요).<br>차량 반납 후 공항 이동</div>
+                            </td>
+                            <td class="p-3 font-medium">-</td>
+                            <td class="p-3 text-center text-xs text-gray-500">영업시간 08:00~19:00</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">19:30 - 21:15</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded text-xs font-bold mb-1">항공 (귀국)</span><br>
+                                <span class="font-bold text-indigo-800">구마모토 (KMJ) → 인천 (ICN) 도착</span>
+                                <div class="review-box"><strong>🕒 비행 소요:</strong> 1시간 45분</div>
+                            </td>
+                            <td class="p-3 font-bold text-indigo-700">항공 별도</td>
+                            <td class="p-3 text-center text-xs text-gray-500">
+                                <div class="font-semibold text-gray-700">최규원, 임영진</div>
+                                <div class="mt-1">인천공항 21:15 도착 · 여행 종료</div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Google Maps Section -->
+        <section id="map" class="mt-12 bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+            <h2 class="text-2xl font-bold mb-4 flex items-center gap-2"><span class="text-3xl">🗺️</span> 골프장 & 공항 구글 지도 (Google Maps)</h2>
+            <p class="text-sm text-gray-600 mb-4">* 아래 골프장 버튼을 클릭하면 <strong>당일 숙소 → 골프장 이동경로</strong>가 지도에 표시됩니다. (2/20은 호텔 비스타 출발, 2/21~3/1은 오즈 숙소 출발)</p>
+
+            <div class="flex flex-wrap gap-2 mb-4" id="map-buttons">
+                <button onclick="setGoogleMap('구마모토 공항 (KMJ)', '', 'Kumamoto Airport Japan', this)" class="map-btn active px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-bold transition hover:bg-blue-50">✈️ 구마모토 공항</button>
+                <button onclick="setGoogleMap('2/20 경로: 호텔 비스타 → Yabe Sun Valley (약 45분)', 'Hotel Vista Kumamoto Airport', 'Yabe Sun Valley Country Club Kumamoto', this)" class="map-btn px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-bold transition hover:bg-blue-50">⛳ 2/20 Yabe Sun Valley</button>
+                <button onclick="setGoogleMap('2/21 경로: 오즈 숙소 → Higo Sun Valley (약 30분)', 'Ozu Kumamoto Japan', 'Higo Sun Valley Country Club Kumamoto', this)" class="map-btn px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-bold transition hover:bg-blue-50">⛳ 2/21 Higo Sun Valley</button>
+                <button onclick="setGoogleMap('2/22·27 경로: 오즈 숙소 → Aso Green Hill (약 20분)', 'Ozu Kumamoto Japan', 'Aso Green Hill Country Club Kumamoto', this)" class="map-btn px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-bold transition hover:bg-blue-50">⛳ 2/22·27 Aso Green Hill</button>
+                <button onclick="setGoogleMap('2/23·26 경로: 오즈 숙소 → 고스기 아소 하이랜드 (약 40분)', 'Ozu Kumamoto Japan', 'Kosugi Resort Aso Highland Golf Course Kumamoto', this)" class="map-btn px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-bold transition hover:bg-blue-50">⛳ 2/23·26 고스기 아소 하이랜드</button>
+                <button onclick="setGoogleMap('2/24 경로: 오즈 숙소 → 타나마 CC (약 50분)', 'Ozu Kumamoto Japan', 'Tamana Country Club Kumamoto', this)" class="map-btn px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-bold transition hover:bg-blue-50">⛳ 2/24 타나마 CC</button>
+                <button onclick="setGoogleMap('2/25·3/1 경로: 오즈 숙소 → Grand Champion (약 15분)', 'Ozu Kumamoto Japan', 'Grand Champion Golf Club Kumamoto', this)" class="map-btn px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-bold transition hover:bg-blue-50">⛳ 2/25·3/1 Grand Champion</button>
+                <button onclick="setGoogleMap('2/28 경로: 오즈 숙소 → 키타야마 CC (약 35분)', 'Ozu Kumamoto Japan', 'Kitayama Country Club Kumamoto', this)" class="map-btn px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-bold transition hover:bg-blue-50">⛳ 2/28 키타야마 CC</button>
+            </div>
+
+            <div class="flex items-center justify-between bg-blue-50 px-4 py-2 rounded-lg mb-3 border border-blue-100">
+                <span id="current-map-title" class="text-sm font-bold text-blue-900">현재 표시 위치: 구마모토 공항 (KMJ)</span>
+                <a id="current-map-link" href="https://www.google.com/maps/search/?api=1&query=Kumamoto+Airport+Japan" target="_blank" class="text-xs font-bold text-blue-700 hover:underline">구글 지도 앱/새 창에서 크게 보기 ↗</a>
+            </div>
+
+            <div class="map-container border border-gray-200 shadow-inner">
+                <iframe 
+                    id="google-map-iframe"
+                    src="https://maps.google.com/maps?q=Kumamoto%20Airport%20Japan&t=&z=11&ie=UTF8&iwloc=&output=embed"
+                    allowfullscreen=""
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade">
+                </iframe>
+            </div>
+        </section>
+
+        <!-- Budget Section -->
+        <section id="budget" class="mt-12 bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+            <h2 class="text-2xl font-bold mb-4 flex items-center gap-2"><span class="text-3xl">💰</span> 전체 예산 및 인원별 비용 정산 (그린피 + 숙소 + 렌트카)</h2>
+            <p class="text-sm text-gray-600 mb-6">* 적용 환율: <strong class="text-blue-600 font-bold text-lg">100엔 = 830원</strong> | 엑셀(<code>27년 일본.xlsx</code>)의 <strong>원화(렌트카)</strong>·<strong>엔화(숙소)</strong> + <strong>2/19 호텔 비스타(¥9,145)</strong> 반영 (항공/식비 별도)</p>
+
+            <!-- 인원별 최종 정산표 -->
+            <div class="mb-8">
+                <h3 class="text-lg font-bold text-gray-800 mb-3">1. 인원별 최종 정산 내역 (총 8명)</h3>
+                <div class="overflow-x-auto shadow-sm rounded-xl border border-gray-200">
+                    <table class="w-full text-left text-sm border-collapse bg-white min-w-[760px]">
+                        <thead>
+                            <tr class="bg-gray-100 text-gray-700">
+                                <th class="p-3 border-b">참가자</th>
+                                <th class="p-3 border-b text-center">라운드 수</th>
+                                <th class="p-3 border-b text-right">그린피 (엔)</th>
+                                <th class="p-3 border-b text-right">숙소비용 (엔)</th>
+                                <th class="p-3 border-b text-right">엔화 소계 (엔)</th>
+                                <th class="p-3 border-b text-right">렌트카 (원)</th>
+                                <th class="p-3 border-b text-right">최종 총합계 (원)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            <tr>
+                                <td class="p-3 font-bold text-gray-700">최규원</td>
+                                <td class="p-3 text-center">12R</td>
+                                <td class="p-3 text-right">¥109,640</td>
+                                <td class="p-3 text-right">¥37,073</td>
+                                <td class="p-3 text-right font-semibold text-blue-700">¥146,713</td>
+                                <td class="p-3 text-right">158,767원</td>
+                                <td class="p-3 text-right font-extrabold text-emerald-800 bg-emerald-50/50">1,376,485원</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-bold text-gray-700">임영진</td>
+                                <td class="p-3 text-center">12R</td>
+                                <td class="p-3 text-right">¥109,640</td>
+                                <td class="p-3 text-right">¥43,322</td>
+                                <td class="p-3 text-right font-semibold text-blue-700">¥152,962</td>
+                                <td class="p-3 text-right">158,767원</td>
+                                <td class="p-3 text-right font-extrabold text-emerald-800 bg-emerald-50/50">1,428,352원</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-bold text-gray-700">김태범</td>
+                                <td class="p-3 text-center">5R</td>
+                                <td class="p-3 text-right">¥49,880</td>
+                                <td class="p-3 text-right">¥17,500</td>
+                                <td class="p-3 text-right font-semibold text-blue-700">¥67,380</td>
+                                <td class="p-3 text-right text-gray-400">0원</td>
+                                <td class="p-3 text-right font-extrabold text-emerald-800 bg-emerald-50/50">559,254원</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-bold text-gray-700">이희영</td>
+                                <td class="p-3 text-center">5R</td>
+                                <td class="p-3 text-right">¥49,880</td>
+                                <td class="p-3 text-right">¥18,750</td>
+                                <td class="p-3 text-right font-semibold text-blue-700">¥68,630</td>
+                                <td class="p-3 text-right text-gray-400">0원</td>
+                                <td class="p-3 text-right font-extrabold text-emerald-800 bg-emerald-50/50">569,629원</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-bold text-gray-700">최구영</td>
+                                <td class="p-3 text-center">7R</td>
+                                <td class="p-3 text-right">¥61,560</td>
+                                <td class="p-3 text-right">¥18,750</td>
+                                <td class="p-3 text-right font-semibold text-blue-700">¥80,310</td>
+                                <td class="p-3 text-right">91,467원</td>
+                                <td class="p-3 text-right font-extrabold text-emerald-800 bg-emerald-50/50">758,040원</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-bold text-gray-700">오동협</td>
+                                <td class="p-3 text-center">7R</td>
+                                <td class="p-3 text-right">¥61,560</td>
+                                <td class="p-3 text-right">¥23,750</td>
+                                <td class="p-3 text-right font-semibold text-blue-700">¥85,310</td>
+                                <td class="p-3 text-right">91,467원</td>
+                                <td class="p-3 text-right font-extrabold text-emerald-800 bg-emerald-50/50">799,540원</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-bold text-gray-700">조대영</td>
+                                <td class="p-3 text-center">5R</td>
+                                <td class="p-3 text-right">¥41,360</td>
+                                <td class="p-3 text-right">¥15,000</td>
+                                <td class="p-3 text-right font-semibold text-blue-700">¥56,360</td>
+                                <td class="p-3 text-right">51,467원</td>
+                                <td class="p-3 text-right font-extrabold text-emerald-800 bg-emerald-50/50">519,255원</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-bold text-gray-700">박성배</td>
+                                <td class="p-3 text-center">5R</td>
+                                <td class="p-3 text-right">¥41,360</td>
+                                <td class="p-3 text-right">¥15,000</td>
+                                <td class="p-3 text-right font-semibold text-blue-700">¥56,360</td>
+                                <td class="p-3 text-right">51,467원</td>
+                                <td class="p-3 text-right font-extrabold text-emerald-800 bg-emerald-50/50">519,255원</td>
+                            </tr>
+                            <tr class="bg-gray-50">
+                                <td class="p-3 font-extrabold text-gray-900">전체 합계</td>
+                                <td class="p-3 text-center font-extrabold text-gray-900">58인·R</td>
+                                <td class="p-3 text-right font-extrabold text-gray-900">¥524,880</td>
+                                <td class="p-3 text-right font-extrabold text-gray-900">¥189,145</td>
+                                <td class="p-3 text-right font-extrabold text-blue-800">¥714,025</td>
+                                <td class="p-3 text-right font-extrabold text-gray-900">603,400원</td>
+                                <td class="p-3 text-right font-extrabold text-emerald-900 bg-emerald-100">6,529,810원</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-xs text-gray-500 mt-2">※ 렌트카 비용은 일자별 원화 분할 금액의 합계(603,400원)를 기준으로 원 단위 반올림 표기했습니다. (2/19 호텔 비스타(¥9,145)는 최규원 ¥4,573 / 임영진 ¥4,572로 반반 반영 | 부부 합산: 최규원+임영진 2,804,837원 / 김태범+이희영 1,128,883원)</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="overflow-x-auto">
+                    <h3 class="text-lg font-bold text-gray-800 mb-3">2. 전 일정(12R) 그린피 상세</h3>
+                    <table class="w-full text-left text-sm border-collapse">
+                        <thead>
+                            <tr class="bg-gray-100 text-gray-700">
+                                <th class="p-3 border-b">날짜 / 골프장</th>
+                                <th class="p-3 border-b text-right">그린피 (할증 포함)</th>
+                                <th class="p-3 border-b">비고</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            <tr><td class="p-3 font-bold text-gray-700">2/20 Yabe Sun Valley C.C</td><td class="p-3 text-right font-bold">¥10,800</td><td class="p-3 text-xs text-gray-500">9,700 + 1,100(2인)</td></tr>
+                            <tr><td class="p-3 font-bold text-gray-700">2/21 Higo Sun Valley C.C</td><td class="p-3 text-right font-bold">¥10,500</td><td class="p-3 text-xs text-gray-500">점심미포함</td></tr>
+                            <tr><td class="p-3 font-bold text-gray-700">2/22 Aso Green Hill C.C</td><td class="p-3 text-right font-bold">¥7,200</td><td class="p-3 text-xs text-blue-600 font-bold">점심포함</td></tr>
+                            <tr><td class="p-3 font-bold text-gray-700">2/23 고스기 리조트 아소 하이랜드 (1R+2R)</td><td class="p-3 text-right font-bold">¥19,580</td><td class="p-3 text-xs text-gray-500">9,790 × 2</td></tr>
+                            <tr><td class="p-3 font-bold text-gray-700">2/24 타나마 C.C</td><td class="p-3 text-right font-bold">¥12,600</td><td class="p-3 text-xs text-gray-500">점심미포함</td></tr>
+                            <tr><td class="p-3 font-bold text-gray-700">2/25 Grand Champion G.C</td><td class="p-3 text-right font-bold">¥8,100</td><td class="p-3 text-xs text-gray-500">7,600 + 500(3인)</td></tr>
+                            <tr><td class="p-3 font-bold text-gray-700">2/26 고스기 리조트 아소 하이랜드 (1R+2R)</td><td class="p-3 text-right font-bold">¥11,880</td><td class="p-3 text-xs text-gray-500">5,940 × 2</td></tr>
+                            <tr><td class="p-3 font-bold text-gray-700">2/27 Aso Green Hill C.C</td><td class="p-3 text-right font-bold">¥8,830</td><td class="p-3 text-xs text-gray-500">8,500 + 330(3인)</td></tr>
+                            <tr><td class="p-3 font-bold text-gray-700">2/28 키타야마 C.C</td><td class="p-3 text-right font-bold">¥12,550</td><td class="p-3 text-xs text-gray-500">12,000 + 550(3인)</td></tr>
+                            <tr><td class="p-3 font-bold text-gray-700">3/01 Grand Champion G.C</td><td class="p-3 text-right font-bold">¥7,600</td><td class="p-3 text-xs text-gray-500">4인</td></tr>
+                            <tr class="bg-gray-50">
+                                <td class="p-3 font-extrabold text-gray-900 text-lg">⛳ 1인 그린피 총 합계 (12R)</td>
+                                <td class="p-3 text-right font-extrabold text-blue-700 text-lg">¥109,640</td>
+                                <td class="p-3 text-xs text-gray-500">약 910,012 원</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="flex flex-col items-center justify-center p-4">
+                    <h3 class="text-lg font-bold text-gray-800 mb-3 self-start">3. 일자별 1인 그린피 분포</h3>
+                    <div style="width: 100%; max-width: 420px;">
+                        <canvas id="budgetChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('budgetChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['2/20', '2/21', '2/22', '2/23(2R)', '2/24', '2/25', '2/26(2R)', '2/27', '2/28', '3/1'],
+                datasets: [{
+                    label: '1인 그린피 (엔)',
+                    data: [10800, 10500, 7200, 19580, 12600, 8100, 11880, 8830, 12550, 7600],
+                    backgroundColor: '#10b981',
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom', labels: { font: { family: "'Noto Sans KR', sans-serif" } } }
+                },
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+    });
+
+    function setGoogleMap(title, origin, destination, btn) {
+        const iframe = document.getElementById('google-map-iframe');
+        const titleEl = document.getElementById('current-map-title');
+        const linkEl = document.getElementById('current-map-link');
+
+        if (origin) {
+            iframe.src = `https://maps.google.com/maps?saddr=${encodeURIComponent(origin)}&daddr=${encodeURIComponent(destination)}&output=embed`;
+            titleEl.textContent = `현재 표시 경로: ${title}`;
+            linkEl.href = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}&travelmode=driving`;
+            linkEl.textContent = '구글 지도 앱/새 창에서 경로 크게 보기 ↗';
+        } else {
+            iframe.src = `https://maps.google.com/maps?q=${encodeURIComponent(destination)}&t=&z=12&ie=UTF8&iwloc=&output=embed`;
+            titleEl.textContent = `현재 표시 위치: ${title}`;
+            linkEl.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(destination)}`;
+            linkEl.textContent = '구글 지도 앱/새 창에서 크게 보기 ↗';
+        }
+
+        document.querySelectorAll('.map-btn').forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+    }
+
+    function downloadExcel() {
+        let html = '<html><head><meta charset="UTF-8"></head><body>';
+        html += '<h2>일본 구마모토·아소 골프여행 (2027.02.19 - 03.01) 일정표</h2>';
+        
+        const tables = document.querySelectorAll('.schedule-table');
+        tables.forEach((table, index) => {
+            let dayText = document.querySelectorAll('section > div > h2')[index]?.innerText || `Day ${index+1}`;
+            html += `<h3>${dayText}</h3>`;
+            html += `<table border="1" style="border-collapse: collapse; text-align: left;">`;
+            html += table.innerHTML.replace(/<span.*?>(.*?)<\/span>/g, '$1')
+                                 .replace(/<div.*?>(.*?)<\/div>/g, ' ($1)')
+                                 .replace(/<a.*?>(.*?)<\/a>/g, '$1');
+            html += `</table><br><br>`;
+        });
+        
+        html += '</body></html>';
+        
+        const blob = new Blob([html], { type: 'application/vnd.ms-excel' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'kumamoto_golf_schedule_2027_v11.xls';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+</script>
+
+</body>
+</html>

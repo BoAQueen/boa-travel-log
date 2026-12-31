@@ -1,0 +1,1856 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BoA의 여행기록</title>
+  <meta name="description" content="BoA의 골프 여행 기록 — 2026 북해도, 2027 구마모토·아소 여행 일정과 다녀온 곳·갈 곳 지도" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        onerror="this.onerror=null;var l=document.createElement('link');l.rel='stylesheet';l.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(l);" />
+  <style>
+    :root {
+      --bg: #0e131b;
+      --bg-soft: #131a25;
+      --card: #1a2230;
+      --card-hover: #212c3f;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #f3f6fb;
+      --muted: #9aa7bd;
+      --accent: #1d63ff;
+      --accent-light: #82aeff;
+      --accent-soft: rgba(29, 99, 255, 0.16);
+      --green: #2dd4a7;
+      --green-soft: rgba(45, 212, 167, 0.14);
+      --amber: #f5b74b;
+      --amber-soft: rgba(245, 183, 75, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      background:
+        radial-gradient(900px 520px at 10% -10%, rgba(29, 99, 255, 0.20), transparent 60%),
+        radial-gradient(700px 420px at 95% 0%, rgba(45, 212, 167, 0.10), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 40px 18px 56px;
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 26px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #82aeff;
+      background: var(--accent-soft);
+      border: 1px solid rgba(29, 99, 255, 0.28);
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: clamp(26px, 6vw, 36px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    /* ---------- 여행 카드 ---------- */
+    .trip-board {
+      display: grid;
+      gap: 22px;
+      grid-template-columns: 1fr;
+      margin-bottom: 30px;
+      align-items: start;
+    }
+
+    @media (min-width: 768px) {
+      .trip-board {
+        grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+        gap: 24px;
+      }
+    }
+
+    .trip-col { min-width: 0; }
+
+    .col-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 2px 10px;
+    }
+
+    .col-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 15.5px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: #e8eef8;
+    }
+
+    .col-title::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px rgba(29, 99, 255, 0.16);
+      flex: none;
+    }
+
+    .trip-col-past .col-title::before {
+      background: var(--green);
+      box-shadow: 0 0 0 4px rgba(45, 212, 167, 0.14);
+    }
+
+    .col-note {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .upcoming-list,
+    .past-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), transparent), var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card:hover,
+    .card:focus-visible {
+      transform: translateY(-2px);
+      background: var(--card-hover);
+      border-color: rgba(130, 174, 255, 0.45);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.34);
+      outline: none;
+    }
+
+    .card-featured {
+      border-color: rgba(130, 174, 255, 0.22);
+      padding: 24px;
+      box-shadow: 0 12px 34px rgba(5, 12, 26, 0.22);
+    }
+
+    .card-compact {
+      padding: 18px;
+      border-radius: 18px;
+    }
+
+    .card-compact .card-top { margin-bottom: 9px; }
+    .card-compact .card-title {
+      font-size: clamp(18px, 2.6vw, 20px);
+      margin-bottom: 5px;
+      line-height: 1.35;
+    }
+    .card-compact .card-date {
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+    .card-compact .chips {
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .card-compact .chip {
+      font-size: 11.5px;
+      padding: 4px 9px;
+    }
+    .card-compact .cta {
+      font-size: 13px;
+      padding: 8px 13px;
+      border-radius: 10px;
+    }
+
+    .card:active { transform: translateY(0); }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), rgba(29, 99, 255, 0));
+      opacity: 0.9;
+    }
+
+    .card.card-done::after {
+      background: linear-gradient(90deg, var(--green), var(--amber));
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-plan {
+      color: #8fb8ff;
+      background: var(--accent-soft);
+      border: 1px solid rgba(29, 99, 255, 0.34);
+    }
+
+    .badge-done {
+      color: #6df0cb;
+      background: var(--green-soft);
+      border: 1px solid rgba(45, 212, 167, 0.28);
+    }
+
+    .dday {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .dday strong {
+      color: #8fb8ff;
+      font-size: 15px;
+      margin-right: 2px;
+    }
+
+    .card-done .dday strong { color: var(--amber); }
+
+    .card-title {
+      font-size: clamp(20px, 4.5vw, 23px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-date {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .chip {
+      font-size: 12.5px;
+      color: #c9d5e8;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      padding: 5px 10px;
+      border-radius: 10px;
+    }
+
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+      background: var(--accent);
+      padding: 10px 16px;
+      border-radius: 12px;
+    }
+
+    .card-done .cta {
+      background: rgba(255, 255, 255, 0.08);
+      color: #e8eef8;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .arrow {
+      display: inline-block;
+      transition: transform 0.18s ease;
+    }
+
+    .card:hover .arrow { transform: translateX(3px); }
+
+    /* ---------- 공통 패널 ---------- */
+    .panel {
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent), var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px 18px;
+      margin-bottom: 22px;
+    }
+
+    @media (min-width: 720px) {
+      .panel { padding: 26px 26px; }
+    }
+
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px 14px;
+      margin-bottom: 16px;
+    }
+
+    .panel-head h2 {
+      font-size: clamp(19px, 4vw, 22px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .panel-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* ---------- 달력 ---------- */
+    .cal-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      font-family: inherit;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #c9d5e8;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      padding: 7px 12px;
+      border-radius: 999px;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .pill:hover, .pill:focus-visible {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(130, 174, 255, 0.45);
+      outline: none;
+    }
+
+    .pill.active {
+      color: #fff;
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 6px 18px rgba(29, 99, 255, 0.28);
+    }
+
+    .pill.pill-done.active {
+      background: linear-gradient(135deg, #1f9f7f, #b98a2e);
+      border-color: transparent;
+      box-shadow: 0 6px 18px rgba(45, 212, 167, 0.2);
+    }
+
+    .pill.pill-plan.active {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .month-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      font-family: inherit;
+      cursor: pointer;
+      width: 36px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      line-height: 1;
+      color: #dfe7f5;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-btn:hover, .nav-btn:focus-visible {
+      background: rgba(29, 99, 255, 0.28);
+      border-color: rgba(130, 174, 255, 0.5);
+      outline: none;
+    }
+
+    .month-label {
+      min-width: 118px;
+      text-align: center;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .month-badge-row {
+      display: flex;
+      justify-content: center;
+      margin: -2px 0 12px;
+    }
+
+    .month-badge-row[hidden] { display: none; }
+
+    .month-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      padding: 5px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .month-badge.is-plan {
+      color: #a9c8ff;
+      background: var(--accent-soft);
+      border: 1px solid rgba(29, 99, 255, 0.36);
+    }
+
+    .month-badge.is-done {
+      color: #8ff2d8;
+      background: var(--green-soft);
+      border: 1px solid rgba(45, 212, 167, 0.32);
+    }
+
+    .cal-weekdays,
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .cal-weekdays {
+      margin-bottom: 4px;
+    }
+
+    .cal-weekdays span {
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #7f8ba1;
+      padding: 4px 0;
+    }
+
+    .cal-weekdays span:first-child { color: #e58b8b; }
+    .cal-weekdays span:last-child { color: #8bb4e5; }
+
+    .cal-cell {
+      width: 100%;
+      min-width: 0;
+      min-height: 70px;
+    }
+
+    .cal-day {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      text-align: center;
+      gap: 3px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: #d5deee;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid transparent;
+      border-radius: 12px;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+      font-variant-numeric: tabular-nums;
+      padding: 7px 3px 5px;
+      overflow: hidden;
+    }
+
+    .cal-day .day-num {
+      display: block;
+      width: 100%;
+      line-height: 1;
+      text-align: center;
+    }
+
+    .cal-day:hover, .cal-day:focus-visible {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(130, 174, 255, 0.4);
+      outline: none;
+    }
+
+    .cal-day:active { transform: scale(0.96); }
+
+    .cal-day .dow-sun { color: #e58b8b; }
+    .cal-day .dow-sat { color: #8bb4e5; }
+
+    .cal-day.is-done {
+      background: linear-gradient(160deg, rgba(45, 212, 167, 0.26), rgba(245, 183, 75, 0.20));
+      border-color: rgba(45, 212, 167, 0.55);
+      color: #fdfefe;
+    }
+
+    .cal-day.is-plan {
+      background: rgba(29, 99, 255, 0.28);
+      border-color: rgba(130, 174, 255, 0.6);
+      color: #ffffff;
+    }
+
+    /* 날짜 칸: 아이콘 + 장소명 인라인 한 줄씩 나열 */
+    .cal-day .day-items {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 2px;
+      width: 100%;
+      min-width: 0;
+      pointer-events: none;
+    }
+
+    .cal-day .day-item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      max-width: 100%;
+      min-width: 0;
+      font-size: clamp(7px, 2.05vw, 11px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.035em;
+      text-align: center;
+      color: #f2f8ff;
+      white-space: nowrap;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+
+    .cal-day .day-item .di-ic {
+      flex: none;
+      font-size: 0.92em;
+      line-height: 1;
+    }
+
+    .cal-day .day-item .di-nm {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cal-day .day-item.is-long {
+      font-size: clamp(6.2px, 1.85vw, 9.5px);
+      letter-spacing: -0.05em;
+    }
+
+    .cal-day.is-done .day-item { color: #f0fffb; }
+
+    .cal-day.is-today::before {
+      content: "";
+      position: absolute;
+      top: 5px;
+      right: 6px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+
+    .cal-day.is-selected {
+      box-shadow: 0 0 0 2px #ffffff inset, 0 0 0 2px rgba(255,255,255,0.35);
+    }
+
+    .cal-day.is-empty {
+      background: transparent;
+      border: none;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .cal-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .cal-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cal-legend .legend-types {
+      color: #c9d5e8;
+      font-weight: 600;
+      gap: 0;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .swatch-done { background: linear-gradient(160deg, #2dd4a7, #f5b74b); }
+    .swatch-plan { background: #1d63ff; }
+    .swatch-today { background: var(--amber); border-radius: 50%; width: 8px; height: 8px; }
+
+    .cal-detail {
+      margin-top: 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      min-height: 96px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .detail-empty {
+      font-size: 13.5px;
+      color: var(--muted);
+      text-align: center;
+      padding: 6px 0;
+    }
+
+    .detail-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 10px;
+    }
+
+    .detail-date {
+      font-size: 13px;
+      font-weight: 700;
+      color: #c9d5e8;
+    }
+
+    .detail-region {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #dfe7f5;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .detail-summary {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #f3f6fb;
+      line-height: 1.55;
+    }
+
+    .detail-items {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .detail-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+    }
+
+    .detail-ic {
+      flex: none;
+      width: 26px;
+      height: 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      line-height: 1;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .detail-item-body {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .detail-item-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #f3f6fb;
+      line-height: 1.4;
+    }
+
+    .detail-item-note {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .detail-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .detail-link {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      text-decoration: none;
+      background: var(--accent);
+      padding: 8px 14px;
+      border-radius: 10px;
+      margin-top: 2px;
+    }
+
+    .detail-link.is-done {
+      background: rgba(45, 212, 167, 0.2);
+      border: 1px solid rgba(45, 212, 167, 0.45);
+      color: #b8f7e8;
+    }
+
+    .detail-link:hover { filter: brightness(1.1); }
+
+    /* ---------- 지도 ---------- */
+    .map-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .map-wrap {
+      position: relative;
+    }
+
+    #map {
+      width: 100%;
+      height: 440px;
+      border-radius: 16px;
+      background: #0b1018;
+      border: 1px solid var(--border);
+      z-index: 1;
+    }
+
+    .map-layer-toggle {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 450;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(14, 19, 27, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .map-layer-toggle .pill {
+      padding: 5px 11px;
+      font-size: 11.5px;
+      color: #d5deee;
+      background: transparent;
+      border-color: transparent;
+    }
+
+    .map-layer-toggle .pill:hover,
+    .map-layer-toggle .pill:focus-visible {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(130, 174, 255, 0.35);
+    }
+
+    .map-layer-toggle .pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: none;
+    }
+
+    @media (max-width: 560px) {
+      body { padding: 28px 10px 44px; }
+      .panel { padding: 20px 10px; }
+      #map { height: 360px; }
+      .map-layer-toggle { top: 10px; right: 10px; }
+      .map-layer-toggle .pill { padding: 5px 10px; font-size: 11px; }
+      .cal-weekdays,
+      .cal-grid { gap: 3px; }
+      .cal-cell { min-height: 54px; }
+      .cal-day {
+        padding: 5px 0 3px;
+        gap: 2px;
+        border-radius: 10px;
+      }
+      .month-badge { font-size: 11.5px; padding: 4px 10px; }
+      .cal-day .day-num { font-size: 12.5px; }
+      .cal-day .day-item { font-size: clamp(6.8px, 2.1vw, 9.5px); gap: 0.5px; }
+      .cal-day .day-items { gap: 1.5px; }
+      .cal-day .day-item.is-long { font-size: clamp(6.2px, 1.9vw, 8.5px); }
+      .quick-chips { gap: 6px; }
+      .quick-chips .pill {
+        font-size: 11px;
+        padding: 6px 9px;
+      }
+      .cal-toolbar { align-items: flex-start; }
+      .quick-chips { width: 100%; }
+      .month-nav { margin-left: auto; }
+    }
+
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 16px;
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .map-legend .keys {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+    }
+
+    .map-legend .key {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 2px solid rgba(255,255,255,0.5);
+    }
+
+    .dot-done { background: #2dd4a7; border-color: #f5b74b; }
+    .dot-plan { background: #1d63ff; border-color: #9cc0ff; }
+
+    .pin-key {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      line-height: 1;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      flex: none;
+    }
+
+    .pin-key-golf { background: linear-gradient(135deg, #1f9f7f, #2dd4a7); border-color: #f5b74b; }
+    .pin-key-sight { background: linear-gradient(135deg, #2dd4a7, #f5b74b); border-color: #fff6d8; }
+    .pin-key-air { background: linear-gradient(135deg, #1d63ff, #4f8bff); border-color: #b9d1ff; }
+    .pin-key-hotel { background: linear-gradient(135deg, #6d4bd8, #9a7bff); border-color: #d8ccff; }
+
+    .map-note {
+      font-size: 11.5px;
+      color: #6d7b92;
+    }
+
+    /* Leaflet 커스텀 마커 */
+    .pin-wrap {
+      background: transparent;
+      border: none;
+    }
+
+    .pin {
+      width: 32px;
+      height: 32px;
+      border-radius: 50% 50% 50% 4px;
+      transform: rotate(-45deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+      border: 2px solid rgba(255, 255, 255, 0.9);
+    }
+
+    .pin span {
+      transform: rotate(45deg);
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    .pin-plan {
+      background: linear-gradient(135deg, #1d63ff, #4f8bff);
+      border-color: #b9d1ff;
+    }
+
+    .pin-done {
+      background: linear-gradient(135deg, #1f9f7f, #2dd4a7);
+      border-color: #f5b74b;
+    }
+
+    /* 관광·쇼핑 마커: 물방울이 아닌 민트-골드 원형으로 구분 */
+    .pin-sight {
+      background: linear-gradient(135deg, #2dd4a7, #f5b74b);
+      border-color: #fff6d8;
+      border-radius: 50%;
+      transform: none;
+    }
+
+    .pin-sight span {
+      transform: none;
+      font-size: 14px;
+    }
+
+    .pin-sub {
+      position: absolute;
+      left: 50%;
+      top: -6px;
+      transform: translate(-50%, -100%);
+      background: #0e131b;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.25);
+      white-space: nowrap;
+    }
+
+    /* Leaflet 팝업 다크 테마 */
+    .leaflet-popup-content-wrapper,
+    .leaflet-popup-tip {
+      background: #141c29;
+      color: #eef3fb;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+    }
+
+    .leaflet-popup-content-wrapper {
+      border-radius: 14px;
+      border: 1px solid rgba(130, 174, 255, 0.3);
+    }
+
+    .leaflet-popup-content {
+      margin: 12px 14px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .leaflet-container a.leaflet-popup-close-button {
+      color: #9aa7bd;
+    }
+
+    .leaflet-control-attribution {
+      background: rgba(14, 19, 27, 0.78) !important;
+      color: #8794aa !important;
+      font-size: 10px;
+    }
+
+    .leaflet-control-attribution a { color: #9cc0ff !important; }
+
+    .popup-name {
+      font-size: 14.5px;
+      font-weight: 800;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .popup-meta {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #9cc0ff;
+      background: rgba(29, 99, 255, 0.2);
+      border-radius: 999px;
+      padding: 2px 8px;
+      margin-bottom: 4px;
+    }
+
+    .popup-meta.is-done {
+      color: #9ff3dc;
+      background: rgba(45, 212, 167, 0.16);
+    }
+
+    .popup-note {
+      color: #b7c3d6;
+      font-size: 12px;
+    }
+
+    .popup-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 8px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(29, 99, 255, 0.22);
+      border: 1px solid rgba(130, 174, 255, 0.38);
+      color: #dbe8ff;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .popup-link:hover,
+    .popup-link:focus-visible {
+      background: rgba(29, 99, 255, 0.36);
+      color: #fff;
+      outline: none;
+    }
+
+    .popup-link.is-done {
+      background: rgba(45, 212, 167, 0.16);
+      border-color: rgba(45, 212, 167, 0.4);
+      color: #b8f7e8;
+    }
+
+    .popup-link.is-done:hover,
+    .popup-link.is-done:focus-visible {
+      background: rgba(45, 212, 167, 0.28);
+      color: #fff;
+    }
+
+    .map-fallback-msg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      padding: 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    footer {
+      margin-top: 26px;
+      text-align: center;
+      color: #6d7b92;
+      font-size: 12.5px;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="eyebrow">⛳ BoA's Travel Log</div>
+      <h1>BoA의 여행기록</h1>
+      <p class="subtitle">다녀온 여행과 다가올 여행을 카드·달력·지도로 한눈에. 카드를 누르면 상세 일정으로 바로 이동해요.</p>
+    </header>
+
+    <section class="trip-board" aria-label="여행 목록">
+      <div class="trip-col trip-col-upcoming">
+        <div class="col-head">
+          <h2 class="col-title">다가오는 여행</h2>
+          <span class="col-note">1개 일정</span>
+        </div>
+        <div class="upcoming-list">
+          <a class="card card-featured" href="./kumamoto-2027/" target="_blank" rel="noopener">
+            <div class="card-top">
+              <span class="badge badge-plan">10박 11일</span>
+              <span class="dday" id="dday-kumamoto">2027.02.19 출발</span>
+            </div>
+            <h3 class="card-title">🌋 2027 구마모토 · 아소 골프여행</h3>
+            <p class="card-date">2027년 2월 19일(금) ~ 3월 1일(월)</p>
+            <div class="chips">
+              <span class="chip">12 라운드</span>
+              <span class="chip">골프장 지도</span>
+              <span class="chip">예산 · 정산</span>
+              <span class="chip">엑셀 · PDF 다운</span>
+            </div>
+            <span class="cta">일정 열기 <span class="arrow">→</span></span>
+          </a>
+        </div>
+      </div>
+
+      <div class="trip-col trip-col-past">
+        <div class="col-head">
+          <h2 class="col-title">다녀온 여행</h2>
+          <span class="col-note">1개 일정</span>
+        </div>
+        <div class="past-list">
+          <a class="card card-done card-compact" href="./sapporo-2026/" target="_blank" rel="noopener">
+            <div class="card-top">
+              <span class="badge badge-done">9박 10일</span>
+              <span class="dday">2026.05.28 ~ 06.06</span>
+            </div>
+            <h3 class="card-title">🌲 2026 북해도 (삿포로) 골프여행</h3>
+            <p class="card-date">2026년 5월 28일(목) ~ 6월 6일(토) · 8인 단체</p>
+            <div class="chips">
+              <span class="chip">9 라운드</span>
+              <span class="chip">전체 여정 지도</span>
+              <span class="chip">엑셀 · PDF 다운</span>
+            </div>
+            <span class="cta">일정 열기 <span class="arrow">→</span></span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="calendar" aria-label="여행 달력">
+      <div class="panel-head">
+        <h2>📅 여행 달력</h2>
+        <span class="panel-sub">날짜를 누르면 그날의 일정이 아래에 표시돼요</span>
+      </div>
+
+      <div class="cal-toolbar">
+        <div class="quick-chips" id="quickChips">
+          <button type="button" class="pill pill-plan" data-trip="kumamoto" data-month="2027-02">🇯🇵 일본 구마모토·아소 (2027.2.19~3.1)</button>
+          <button type="button" class="pill pill-done" data-trip="sapporo" data-month="2026-05">🇯🇵 일본 북해도·삿포로 (2026.5.28~6.6)</button>
+        </div>
+        <div class="month-nav">
+          <button type="button" class="nav-btn" id="prevMonth" aria-label="이전 달">‹</button>
+          <div class="month-label" id="monthLabel">2026년 5월</div>
+          <button type="button" class="nav-btn" id="nextMonth" aria-label="다음 달">›</button>
+        </div>
+      </div>
+
+      <div class="month-badge-row" id="monthBadgeRow" hidden>
+        <span class="month-badge" id="monthBadge"></span>
+      </div>
+
+      <div class="cal-weekdays" aria-hidden="true">
+        <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+      </div>
+      <div class="cal-grid" id="calGrid" role="grid" aria-label="월별 달력"></div>
+
+      <div class="cal-legend">
+        <span><i class="swatch swatch-done"></i> 다녀온 여행 · 2026 북해도</span>
+        <span><i class="swatch swatch-plan"></i> 예정 여행 · 2027 구마모토</span>
+        <span><i class="swatch swatch-today"></i> 오늘</span>
+        <span class="legend-types">⛳ 골프 · 🏞️ 관광 · 🍽️ 식사 · ✈️ 이동 · 🏨 숙소</span>
+      </div>
+
+      <div class="cal-detail" id="calDetail" aria-live="polite">
+        <div class="detail-empty">날짜를 누르면 그날의 여행·골프 일정이 여기에 표시돼요.</div>
+      </div>
+    </section>
+
+    <section class="panel" id="map-section" aria-label="여행 지도">
+      <div class="panel-head">
+        <h2>🗺️ 다녀온 곳 · 갈 곳 지도</h2>
+        <span class="panel-sub">공항 · 숙소 · 골프장 · 관광지 위치</span>
+      </div>
+
+      <div class="map-chips" id="mapChips">
+        <button type="button" class="pill active" data-filter="all">전체</button>
+        <button type="button" class="pill pill-plan" data-filter="kumamoto">2027 구마모토</button>
+        <button type="button" class="pill pill-done" data-filter="sapporo">2026 북해도</button>
+      </div>
+
+      <div class="map-wrap">
+        <div id="map"></div>
+        <div class="map-layer-toggle" id="mapLayerChips" role="group" aria-label="지도 종류">
+          <button type="button" class="pill active" data-layer="road" aria-pressed="true">지도</button>
+          <button type="button" class="pill" data-layer="sat" aria-pressed="false">위성</button>
+        </div>
+      </div>
+
+      <div class="map-legend">
+        <div class="keys">
+          <span class="key"><i class="pin-key pin-key-golf">⛳</i> 골프장</span>
+          <span class="key"><i class="pin-key pin-key-sight">🏞️</i> 관광·쇼핑</span>
+          <span class="key"><i class="pin-key pin-key-air">✈️</i> 공항</span>
+          <span class="key"><i class="pin-key pin-key-hotel">🏨</i> 숙소</span>
+        </div>
+        <div class="keys">
+          <span class="key"><i class="dot dot-plan"></i> 갈 곳 · 2027 구마모토</span>
+          <span class="key"><i class="dot dot-done"></i> 다녀온 곳 · 2026 북해도</span>
+        </div>
+        <span class="map-note">지도 타일: Google Maps 한국어 · 로드 실패 시 OpenStreetMap 자동 전환</span>
+      </div>
+    </section>
+
+    <footer>
+      업데이트 · 2026년 12월 31일
+    </footer>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          onerror="this.onerror=null;var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';document.head.appendChild(s);"></script>
+  <script>
+    /* =========================================================
+       1. 여행 일정 데이터 (원본 일정 HTML에서 추출)
+       ========================================================= */
+    /* 장소 유형별 아이콘 (달력 날짜 칸 · 범례) */
+    var TYPE_ICONS = { golf: '⛳', sight: '🏞️', flight: '✈️', meal: '🍽️', stay: '🏨', car: '🚗' };
+    var TYPE_NAMES = { golf: '골프', sight: '관광', flight: '이동', meal: '식사', stay: '숙소', car: '이동' };
+
+    /* 지도 마커 분류 (이모지로 구분) */
+    var CAT_BY_ICON = { '⛳': 'golf', '🏞️': 'sight', '✈️': 'airport', '🏨': 'hotel' };
+    var CAT_NAMES = { golf: '골프장', sight: '관광·쇼핑', airport: '공항', hotel: '숙소' };
+
+    var TRIPS = {
+      kumamoto: {
+        name: '2027 구마모토 · 아소',
+        short: '구마모토',
+        url: './kumamoto-2027/',
+        theme: 'plan',
+        flag: '🇯🇵',
+        country: '일본',
+        region: '구마모토/아소',
+        months: ['2027-02', '2027-03']
+      },
+      sapporo: {
+        name: '2026 북해도 (삿포로)',
+        short: '북해도',
+        url: './sapporo-2026/',
+        theme: 'done',
+        flag: '🇯🇵',
+        country: '일본',
+        region: '북해도/삿포로',
+        months: ['2026-05', '2026-06']
+      }
+    };
+
+    function regionText(trip) {
+      return trip.flag + ' ' + trip.country + ' · ' + trip.region;
+    }
+
+    /* 날짜별 일정: key = YYYY-MM-DD
+       items: [{ t: 유형, s: 달력 칸 짧은 이름(''이면 상세 바에만), name: 상세 바 이름, note: 상세 바 설명 }]
+       두 여행(구마모토·북해도) 모두 같은 항목 구조(아이콘 + 이름 한 줄)로 표시된다. */
+    var DAYS = {
+      /* 2026 북해도 (다녀온 여행) — 원본 netlify-sapporo/index.html에서 추출 */
+      '2026-05-28': { trip: 'sapporo', label: 'Day 1', place: '출국', items: [
+        { t: 'flight', s: '출국', name: '인천 12:35 → 신치토세 공항 15:20 (대한항공 KE769)', note: '홋카이도 도착' },
+        { t: 'car', s: '', name: '미쓰비시 델리카 렌터카 인수', note: '5-chōme-3-5 Hinode, Chitose (9일 대여)' },
+        { t: 'stay', s: '', name: 'Fairfield Eniwa 체크인', note: '9박 10일 베이스캠프' }
+      ] },
+      '2026-05-29': { trip: 'sapporo', label: 'Day 2', place: '타루마에', items: [
+        { t: 'golf', s: '타루마에', name: '타루마에 CC (아코디아 · 남코스)', note: '라운딩 1 · 08:03 티오프' },
+        { t: 'sight', s: '지옥계곡', name: '지옥계곡', note: '오후관광 · 산책 2시간, 따뜻한 온천수' }
+      ] },
+      '2026-05-30': { trip: 'sapporo', label: 'Day 3', place: '유니토부', items: [
+        { t: 'golf', s: '유니토부', name: 'Uni Tobu G.C (히카리 코스)', note: '라운딩 2 · 07:19 티오프' },
+        { t: 'sight', s: '유니가든', name: '유니 가든 (Yuni Garden)', note: '오후관광 · 산책 1.5시간 (입장 ¥800)' }
+      ] },
+      '2026-05-31': { trip: 'sapporo', label: 'Day 4', place: '렘브란트', items: [
+        { t: 'golf', s: '렘브란트', name: '렘브란트 골프 클럽 삿포로 (타키노)', note: '라운딩 3 · 07:00 티오프' },
+        { t: 'sight', s: '예술의 숲', name: '삿포로 예술의 숲 (Sapporo Art Park)', note: '오후관광 · 야외 조각 미술관 (입장 ¥700)' }
+      ] },
+      '2026-06-01': { trip: 'sapporo', label: 'Day 5', place: '뉴치토세', items: [
+        { t: 'golf', s: '뉴치토세', name: '뉴 치토세 컨트리 클럽 [PGM] 36홀', note: '라운딩 4 · 07:28 티오프 ~ 15:30' },
+        { t: 'sight', s: '사케 투어', name: '치토세츠루 사케 양조장 투어', note: '휴식/관광 · 또는 휴식 (자유지출)' }
+      ] },
+      '2026-06-02': { trip: 'sapporo', label: 'Day 6', place: '치토세CC', items: [
+        { t: 'golf', s: '치토세CC', name: '치토세 공항 컨트리 클럽 (백조 코스)', note: '라운딩 5 · 08:07 티오프' },
+        { t: 'sight', s: '아울렛', name: '미츠이 아울렛 파크 삿포로 키타히로시마', note: '오후관광 · 쇼핑' }
+      ] },
+      '2026-06-03': { trip: 'sapporo', label: 'Day 7', place: '그레이트', items: [
+        { t: 'golf', s: '그레이트', name: '그레이트 삿포로 G.C 36홀 (아웃코스 시작)', note: '라운딩 6 · 07:35 티오프 ~ 15:30' },
+        { t: 'sight', s: '돈키호테', name: '돈키호테 메가 에니와점', note: '오후관광 · 쇼핑 및 휴식' }
+      ] },
+      '2026-06-04': { trip: 'sapporo', label: 'Day 8', place: '루스츠', items: [
+        { t: 'golf', s: '루스츠', name: '루스츠 리조트 골프 72 (이즈미카와 코스)', note: '라운딩 7 · 09:03 티오프' },
+        { t: 'sight', s: '시코츠호', name: '시코츠호', note: '이동 경유 · 톨비 무료 구간 (시코츠호 경유)' },
+        { t: 'sight', s: '도야호', name: '도야호 사이로 전망대 (Lake Toya)', note: '오후관광 · 또는 후키다시 공원' },
+        { t: 'sight', s: '후키다시', name: '후키다시 공원', note: '오후관광 (도야호 사이로 전망대와 택1) · 쿄고쿠 명수' }
+      ] },
+      '2026-06-05': { trip: 'sapporo', label: 'Day 9', place: '해피밸리', items: [
+        { t: 'golf', s: '해피밸리', name: '해피 밸리 골프 클럽 삿포로 (아오야마 코스)', note: '라운딩 8 · 07:35 티오프' },
+        { t: 'sight', s: '모에레누마', name: '모에레누마 공원', note: '오후관광 · 이사무 노구치 설계 공원' }
+      ] },
+      '2026-06-06': { trip: 'sapporo', label: 'Day 10', place: '귀국', items: [
+        { t: 'golf', s: '하야키타', name: '하야키타 컨트리 클럽 (Hayakita C.C)', note: '라운딩 9 · 07:24 티오프' },
+        { t: 'car', s: '', name: '미쓰비시 델리카 렌터카 반납', note: '신치토세 공항 렌터카 지점 · 반납 전 만탄 주유' },
+        { t: 'flight', s: '귀국', name: '신치토세 16:30 → 인천 19:35 (대한항공 KE770)', note: '귀국일' }
+      ] },
+
+      /* 2027 구마모토 · 아소 (다가올 여행) — 원본 netlify-kumamoto/index.html에서 추출 */
+      '2027-02-19': { trip: 'kumamoto', label: 'Day 1', place: '출국', items: [
+        { t: 'flight', s: '출국', name: '인천 16:45 → 구마모토 18:20 (대한항공 KE2155)', note: '출국일' },
+        { t: 'car', s: '', name: 'Budget 렌터카 구마모토 공항점 — 혼다 피트 픽업', note: '영업시간 08:00~19:00 · 무료 셔틀 약 3분' },
+        { t: 'stay', s: '', name: '호텔 비스타 구마모토 에어포트 체크인', note: '1박 · 총 ¥9,145' }
+      ] },
+      '2027-02-20': { trip: 'kumamoto', label: 'Day 2', place: '야베CC', items: [
+        { t: 'golf', s: '야베CC', name: 'Yabe Sun Valley Country Club', note: '라운딩 1 · 08:21 티오프 (2인)' }
+      ] },
+      '2027-02-21': { trip: 'kumamoto', label: 'Day 3', place: '히고CC', items: [
+        { t: 'golf', s: '히고CC', name: 'Higo Sun Valley C.C (OUT)', note: '라운딩 2 · 10:02 티오프 (4인)' },
+        { t: 'meal', s: '아카우시', name: '아카우시동 전문점 / 로컬 정식 (니시하라·미후네 인근)', note: '점심식사 추천 · 약 ¥1,500~2,500' }
+      ] },
+      '2027-02-22': { trip: 'kumamoto', label: 'Day 4', place: '아소그린', items: [
+        { t: 'golf', s: '아소그린', name: 'Aso Green Hill C.C (OUT · 점심 포함)', note: '라운딩 3 · 08:59 티오프 (4인)' }
+      ] },
+      '2027-02-23': { trip: 'kumamoto', label: 'Day 5', place: '고스기 2R', items: [
+        { t: 'golf', s: '고스기 2R', name: '고스기 리조트 아소 하이랜드 골프 코스 36홀', note: '라운딩 4 · 1R 07:07 / 2R 12:30' },
+        { t: 'meal', s: '클럽 식당', name: '고스기 리조트 아소 하이랜드 클럽하우스 레스토랑', note: '1R·2R 사이 클럽하우스 점심 (11:20~12:15) · 약 ¥1,500~2,000' }
+      ] },
+      '2027-02-24': { trip: 'kumamoto', label: 'Day 6', place: '타나마', items: [
+        { t: 'golf', s: '타나마', name: '타나마 컨트리클럽', note: '라운딩 5 · 1팀 09:04 / 2팀 09:12 티오프 (6인)' },
+        { t: 'meal', s: '텐킨 라멘', name: '텐킨 라멘 (天琴ラーメン) — 타마나 시내', note: '점심식사 추천 · 약 ¥1,000~1,200' }
+      ] },
+      '2027-02-25': { trip: 'kumamoto', label: 'Day 7', place: '그랜드', items: [
+        { t: 'golf', s: '그랜드', name: 'Grand Champion Golf Club', note: '라운딩 6 · 08:40 / 08:48 티오프 (6인)' },
+        { t: 'meal', s: '오즈 맛집', name: '오즈마치 / 히고오즈역 인근 돈카츠·야키니쿠·라멘', note: '점심식사 추천 · 약 ¥1,500~2,500' }
+      ] },
+      '2027-02-26': { trip: 'kumamoto', label: 'Day 8', place: '고스기 2R', items: [
+        { t: 'golf', s: '고스기 2R', name: '고스기 리조트 아소 하이랜드 골프 코스 36홀', note: '라운딩 7 · 1R 06:54 / 2R 12:23' },
+        { t: 'meal', s: '클럽 식당', name: '고스기 리조트 아소 하이랜드 클럽하우스 레스토랑', note: '1R·2R 사이 클럽하우스 점심 (11:15~12:10) · 약 ¥1,500~2,000' }
+      ] },
+      '2027-02-27': { trip: 'kumamoto', label: 'Day 9', place: '아소그린', items: [
+        { t: 'golf', s: '아소그린', name: 'Aso Green Hill C.C (OUT)', note: '라운딩 8 · 07:49 / 08:03 티오프 (6인)' },
+        { t: 'meal', s: '소바·정식', name: '미나미아소·니시하라 인근 소바 / 아카우시 정식', note: '점심식사 추천 · 약 ¥1,500~2,500' }
+      ] },
+      '2027-02-28': { trip: 'kumamoto', label: 'Day 10', place: '키타야마', items: [
+        { t: 'golf', s: '키타야마', name: '키타야마 C.C', note: '라운딩 9 · 09:59 티오프 (1팀 OUT · 2팀 IN)' },
+        { t: 'meal', s: '우에키', name: '우에키 인근 라멘·정식 / 야키니쿠', note: '점심식사 추천 · 약 ¥1,500~2,500' }
+      ] },
+      '2027-03-01': { trip: 'kumamoto', label: 'Day 11', place: '귀국', items: [
+        { t: 'golf', s: '그랜드', name: 'Grand Champion Golf Club', note: '라운딩 10 · 08:08 티오프 (최종일)' },
+        { t: 'car', s: '', name: 'Budget 렌터카 구마모토 공항점 반납', note: '셔틀버스로 공항 터미널 이동 (약 3분)' },
+        { t: 'flight', s: '귀국', name: '구마모토 19:30 → 인천 21:15', note: '귀국일 · 인천공항 도착 후 여행 종료' }
+      ] }
+    };
+
+    /* 지도 마커: 실제 좌표 (북해도 = 원본 HTML 좌표, 구마모토 = 원본에 적힌 장소명을 지오코딩한 좌표) */
+    var PLACES = [
+      /* ---- 2027 구마모토 · 아소 (갈 곳) ---- */
+      { trip: 'kumamoto', kind: 'plan', emoji: '✈️', name: '구마모토 공항 (KMJ)', lat: 32.8349978, lng: 130.8589779, region: '구마모토 마시키', date: '2/19 도착 · 3/1 출발', note: '여정의 관문' },
+      { trip: 'kumamoto', kind: 'plan', emoji: '🏨', name: '호텔 비스타 구마모토 에어포트', lat: 32.8751065, lng: 130.8534449, region: '구마모토 오즈', date: '2/19 (1박)', note: '첫날 숙소' },
+      { trip: 'kumamoto', kind: 'plan', emoji: '🏨', name: '오즈 숙소 (오즈 지역)', lat: 32.8785612, lng: 130.8683431, region: '구마모토 오즈', date: '2/20 ~ 3/1', note: '9박 베이스캠프 · 오즈 지역 기준 위치' },
+      { trip: 'kumamoto', kind: 'plan', emoji: '⛳', name: '야베 선밸리 CC', lat: 32.7348431, lng: 130.920234, region: '구마모토 야마토', date: '2/20', note: 'Day 2 · 티오프 08:21' },
+      { trip: 'kumamoto', kind: 'plan', emoji: '⛳', name: '히고 선밸리 CC', lat: 32.8591194, lng: 130.9269394, region: '구마모토 니시하라', date: '2/21', note: 'Day 3 · 티오프 10:02' },
+      { trip: 'kumamoto', kind: 'plan', emoji: '⛳', name: '아소 그린힐 CC', lat: 32.8563889, lng: 130.9466667, region: '구마모토 니시하라', date: '2/22 · 2/27', note: 'Day 4 · Day 9 라운딩' },
+      { trip: 'kumamoto', kind: 'plan', emoji: '⛳', name: '고스기 리조트 아소 하이랜드 GC', lat: 32.9338659, lng: 131.0405846, region: '구마모토 아소', date: '2/23 · 2/26', note: '36홀 라운딩 (2일)' },
+      { trip: 'kumamoto', kind: 'plan', emoji: '⛳', name: '타나마 CC', lat: 32.9563407, lng: 130.5717773, region: '구마모토 타마나', date: '2/24', note: 'Day 6 · 6인 라운딩' },
+      { trip: 'kumamoto', kind: 'plan', emoji: '⛳', name: '그랜드 챔피언 GC', lat: 32.7968794, lng: 130.8975674, region: '구마모토 니시하라', date: '2/25 · 3/1', note: 'Day 7 · Day 11 라운딩' },
+      { trip: 'kumamoto', kind: 'plan', emoji: '⛳', name: '키타야마 CC', lat: 33.4324325, lng: 130.2683409, region: '사가 미쓰세', date: '2/28', note: 'Day 10 · 티오프 09:59' },
+
+      /* ---- 2026 북해도 (다녀온 곳) ---- */
+      { trip: 'sapporo', kind: 'done', emoji: '🏨', name: 'Fairfield Eniwa (숙소)', lat: 42.8872, lng: 141.5855, region: '홋카이도 에니와', date: '5/28 ~ 6/6', note: '9박 10일 베이스캠프' },
+      { trip: 'sapporo', kind: 'done', emoji: '✈️', name: '신치토세 공항', lat: 42.7876, lng: 141.6788, region: '홋카이도 치토세', date: '5/28 도착 · 6/6 출발', note: '도착 · 렌터카 인수' },
+      { trip: 'sapporo', kind: 'done', emoji: '⛳', name: '타루마에 CC', lat: 42.6105, lng: 141.5034, region: '홋카이도', date: '5/29', note: 'Day 2 라운딩' },
+      { trip: 'sapporo', kind: 'done', emoji: '⛳', name: 'Uni Tobu GC', lat: 42.9839, lng: 141.8021, region: '홋카이도 유니', date: '5/30', note: 'Day 3 라운딩' },
+      { trip: 'sapporo', kind: 'done', emoji: '⛳', name: '렘브란트 GC 삿포로', lat: 42.9105, lng: 141.3807, region: '홋카이도 삿포로', date: '5/31', note: 'Day 4 라운딩' },
+      { trip: 'sapporo', kind: 'done', emoji: '⛳', name: '뉴 치토세 CC', lat: 42.8465, lng: 141.777, region: '홋카이도 치토세', date: '6/1', note: 'Day 5 · 36홀' },
+      { trip: 'sapporo', kind: 'done', emoji: '⛳', name: '치토세 공항 CC', lat: 42.7565, lng: 141.6525, region: '홋카이도 치토세', date: '6/2', note: 'Day 6 라운딩' },
+      { trip: 'sapporo', kind: 'done', emoji: '⛳', name: '그레이트 삿포로 GC', lat: 42.9934, lng: 141.7225, region: '홋카이도 삿포로', date: '6/3', note: 'Day 7 · 36홀' },
+      { trip: 'sapporo', kind: 'done', emoji: '⛳', name: '루스츠 리조트 골프 72', lat: 42.7483, lng: 140.9102, region: '홋카이도 루스츠', date: '6/4', note: 'Day 8 라운딩' },
+      { trip: 'sapporo', kind: 'done', emoji: '⛳', name: '해피 밸리 GC', lat: 43.2677, lng: 141.4588, region: '홋카이도 토베츠', date: '6/5', note: 'Day 9 라운딩' },
+      { trip: 'sapporo', kind: 'done', emoji: '⛳', name: '하야키타 CC', lat: 42.7562, lng: 141.8152, region: '홋카이도 아비라', date: '6/6', note: 'Day 10 라운딩' },
+
+      /* ---- 2026 북해도 관광·쇼핑 (원본 HTML 일정에 적힌 곳 · 좌표는 Google Maps 지오코딩) ---- */
+      { trip: 'sapporo', kind: 'done', emoji: '🏞️', name: '지옥계곡', lat: 42.4976231, lng: 141.1486603, region: '홋카이도 노보리베쓰', date: '5/29', note: 'Day 2 오후관광 · 산책 2시간, 따뜻한 온천수' },
+      { trip: 'sapporo', kind: 'done', emoji: '🏞️', name: '유니 가든 (Yuni Garden)', lat: 42.9973369, lng: 141.7721781, region: '홋카이도 유니', date: '5/30', note: 'Day 3 오후관광 · 산책 1.5시간 (입장 ¥800)' },
+      { trip: 'sapporo', kind: 'done', emoji: '🏞️', name: '삿포로 예술의 숲 (Sapporo Art Park)', lat: 42.9401301, lng: 141.3399784, region: '삿포로 남구', date: '5/31', note: 'Day 4 오후관광 · 야외 조각 미술관 (입장 ¥700)' },
+      { trip: 'sapporo', kind: 'done', emoji: '🏞️', name: '치토세츠루 사케 양조장', lat: 43.0592375, lng: 141.3644219, region: '삿포로 주오구', date: '6/1', note: 'Day 5 휴식/관광 (또는 휴식) · 지토세쓰루 술 뮤지엄 (원본 표기: 치토세츠루)' },
+      { trip: 'sapporo', kind: 'done', emoji: '🏞️', name: '미츠이 아울렛 파크 삿포로 키타히로시마', lat: 42.9722381, lng: 141.4701078, region: '홋카이도 키타히로시마', date: '6/2', note: 'Day 6 오후관광 · 쇼핑' },
+      { trip: 'sapporo', kind: 'done', emoji: '🏞️', name: '돈키호테 (원본: 메가 에니와점)', lat: 42.8414094, lng: 141.6316557, region: '홋카이도 치토세', date: '6/3', note: 'Day 7 오후관광 · 원본 "돈키호테 메가 에니와점" — 해당 매장이 없어 가장 가까운 돈키호테 치토세점 위치로 표시' },
+      { trip: 'sapporo', kind: 'done', emoji: '🏞️', name: '도야호 사이로 전망대 (Lake Toya)', lat: 42.6261722, lng: 140.7995763, region: '홋카이도 도야코', date: '6/4', note: 'Day 8 오후관광 · 또는 후키다시 공원' },
+      { trip: 'sapporo', kind: 'done', emoji: '🏞️', name: '후키다시 공원', lat: 42.8582395, lng: 140.8708798, region: '홋카이도 쿄고쿠', date: '6/4', note: 'Day 8 오후관광 (도야호 사이로 전망대와 택1) · 쿄고쿠 명수' },
+      { trip: 'sapporo', kind: 'done', emoji: '🏞️', name: '시코츠호', lat: 42.7570235, lng: 141.3245714, region: '홋카이도 치토세', date: '6/4', note: 'Day 8 이동 경유 · 톨비 무료 구간 (시코츠호 경유)' },
+      { trip: 'sapporo', kind: 'done', emoji: '🏞️', name: '모에레누마 공원', lat: 43.1228335, lng: 141.4277109, region: '삿포로 히가시구', date: '6/5', note: 'Day 9 오후관광 · 이사무 노구치 설계 공원' }
+    ];
+
+    /* =========================================================
+       2. D-day 계산 (한국 시간 기준 날짜)
+       ========================================================= */
+    function seoulDateStr(d) {
+      var parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d || new Date());
+      return parts; /* YYYY-MM-DD */
+    }
+
+    function dateStrToUTC(s) {
+      var p = s.split('-');
+      return Date.UTC(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+    }
+
+    (function initDday() {
+      var el = document.getElementById('dday-kumamoto');
+      if (!el) return;
+      var start = '2027-02-19';
+      var end = '2027-03-01';
+      var today = seoulDateStr(new Date());
+      var diff = Math.round((dateStrToUTC(start) - dateStrToUTC(today)) / 86400000);
+      var label;
+      if (today >= start && today <= end) {
+        var dayN = Math.round((dateStrToUTC(today) - dateStrToUTC(start)) / 86400000) + 1;
+        label = '<strong>여행 중</strong> ' + dayN + '일차';
+      } else if (diff > 0) {
+        label = '<strong>D-' + diff + '</strong> 2027.02.19 출발';
+      } else {
+        label = '<strong>D+' + Math.abs(diff) + '</strong> 2027.02.19 출발';
+      }
+      el.innerHTML = label;
+    })();
+
+    /* =========================================================
+       3. 달력
+       ========================================================= */
+    (function initCalendar() {
+      var grid = document.getElementById('calGrid');
+      var label = document.getElementById('monthLabel');
+      var detail = document.getElementById('calDetail');
+      var monthBadgeRow = document.getElementById('monthBadgeRow');
+      var monthBadge = document.getElementById('monthBadge');
+      var chips = document.querySelectorAll('#quickChips .pill');
+      var prevBtn = document.getElementById('prevMonth');
+      var nextBtn = document.getElementById('nextMonth');
+      if (!grid) return;
+
+      var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+      var todayStr = seoulDateStr(new Date());
+      var todayParts = todayStr.split('-');
+      /* view.m 은 1~12 (1월 = 1) */
+      var view = { y: 2026, m: 5 };
+      var selected = null;
+
+      function pad(n) { return (n < 10 ? '0' : '') + n; }
+      function keyOf(y, m, d) { return y + '-' + pad(m) + '-' + pad(d); }
+
+      function tripOfMonth(monthKey) {
+        var found = null;
+        Object.keys(TRIPS).forEach(function (id) {
+          var trip = TRIPS[id];
+          if (!found && (trip.months || []).indexOf(monthKey) !== -1) found = trip;
+        });
+        return found;
+      }
+
+      function setActiveChip() {
+        var cur = view.y + '-' + pad(view.m);
+        chips.forEach(function (c) {
+          var trip = TRIPS[c.getAttribute('data-trip')];
+          var months = (trip && trip.months) || [];
+          var active = months.indexOf(cur) !== -1;
+          c.classList.toggle('active', active);
+          c.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+      }
+
+      function setMonthBadge() {
+        if (!monthBadgeRow || !monthBadge) return;
+        var cur = view.y + '-' + pad(view.m);
+        var trip = tripOfMonth(cur);
+        if (trip) {
+          monthBadgeRow.hidden = false;
+          monthBadge.className = 'month-badge ' + (trip.theme === 'done' ? 'is-done' : 'is-plan');
+          monthBadge.textContent = regionText(trip);
+        } else {
+          monthBadgeRow.hidden = true;
+          monthBadge.className = 'month-badge';
+          monthBadge.textContent = '';
+        }
+      }
+
+      function renderDetail(dateKey) {
+        if (!dateKey) {
+          detail.innerHTML = '<div class="detail-empty">날짜를 누르면 그날의 여행·골프 일정이 여기에 표시돼요.</div>';
+          return;
+        }
+        var p = dateKey.split('-');
+        var dow = WEEK[new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay()];
+        var dateText = p[0] + '년 ' + (+p[1]) + '월 ' + (+p[2]) + '일 (' + dow + ')';
+        var day = DAYS[dateKey];
+        if (!day) {
+          detail.innerHTML =
+            '<div class="detail-top"><span class="detail-date">' + dateText + '</span></div>' +
+            '<p class="detail-sub" style="text-align:left;padding:0;">이 날은 여행 일정이 없어요. 색칠된 날짜를 눌러 보세요.</p>';
+          return;
+        }
+        var trip = TRIPS[day.trip];
+        var badgeCls = trip.theme === 'done' ? 'badge-done' : 'badge-plan';
+        var linkCls = trip.theme === 'done' ? 'detail-link is-done' : 'detail-link';
+        var items = day.items || [];
+        var itemsHtml = items.map(function (it) {
+          return '<div class="detail-item">' +
+            '<span class="detail-ic" aria-hidden="true">' + (TYPE_ICONS[it.t] || '') + '</span>' +
+            '<span class="detail-item-body">' +
+              '<span class="detail-item-name">' + it.name + '</span>' +
+              (it.note ? '<span class="detail-item-note">' + it.note + '</span>' : '') +
+            '</span>' +
+          '</div>';
+        }).join('');
+        detail.innerHTML =
+          '<div class="detail-top">' +
+            '<span class="badge ' + badgeCls + '">' + trip.name + ' · ' + day.label + '</span>' +
+            '<span class="detail-region">' + regionText(trip) + '</span>' +
+            '<span class="detail-date">' + dateText + '</span>' +
+          '</div>' +
+          '<div class="detail-items">' + itemsHtml + '</div>' +
+          '<a class="' + linkCls + '" href="' + trip.url + '" target="_blank" rel="noopener">' + trip.short + ' 전체 일정 보기 →</a>';
+      }
+
+      function render() {
+        label.textContent = view.y + '년 ' + view.m + '월';
+        setActiveChip();
+        setMonthBadge();
+        grid.innerHTML = '';
+
+        var firstDow = new Date(Date.UTC(view.y, view.m - 1, 1)).getUTCDay();
+        var daysInMonth = new Date(Date.UTC(view.y, view.m, 0)).getUTCDate();
+
+        for (var i = 0; i < firstDow; i++) {
+          var empty = document.createElement('div');
+          empty.className = 'cal-cell';
+          grid.appendChild(empty);
+        }
+
+        for (var d = 1; d <= daysInMonth; d++) {
+          (function (d) {
+            var key = keyOf(view.y, view.m, d);
+            var day = DAYS[key];
+            var cell = document.createElement('div');
+            cell.className = 'cal-cell';
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'cal-day';
+            var dowIdx = (firstDow + d - 1) % 7;
+            if (dowIdx === 0) btn.classList.add('is-sunday');
+            if (dowIdx === 6) btn.classList.add('is-saturday');
+            if (day) btn.classList.add(day.trip === 'sapporo' ? 'is-done' : 'is-plan');
+            if (key === todayStr) btn.classList.add('is-today');
+            if (key === selected) { btn.classList.add('is-selected'); btn.setAttribute('aria-pressed', 'true'); }
+
+            var num = document.createElement('span');
+            num.className = 'day-num' + (dowIdx === 0 ? ' dow-sun' : (dowIdx === 6 ? ' dow-sat' : ''));
+            num.textContent = d;
+            btn.appendChild(num);
+
+            if (day) {
+              var cellItems = (day.items || []).filter(function (it) { return !!(it.s && it.s.length); });
+              if (cellItems.length) {
+                var itemList = document.createElement('span');
+                itemList.className = 'day-items';
+                itemList.setAttribute('aria-hidden', 'true');
+                cellItems.forEach(function (it) {
+                  var row = document.createElement('span');
+                  row.className = 'day-item' + (it.s.length >= 5 ? ' is-long' : '');
+                  var ic = document.createElement('span');
+                  ic.className = 'di-ic';
+                  ic.textContent = TYPE_ICONS[it.t] || '';
+                  var nm = document.createElement('span');
+                  nm.className = 'di-nm';
+                  nm.textContent = it.s;
+                  row.appendChild(ic);
+                  row.appendChild(nm);
+                  itemList.appendChild(row);
+                });
+                btn.appendChild(itemList);
+              }
+            }
+
+            var aria = view.y + '년 ' + view.m + '월 ' + d + '일 (' + WEEK[dowIdx] + ')';
+            if (day) {
+              var itemNames = (day.items || []).map(function (it) {
+                return (TYPE_NAMES[it.t] ? TYPE_NAMES[it.t] + ' ' : '') + it.name;
+              });
+              aria += ' - ' + TRIPS[day.trip].name + ' 일정' +
+                (itemNames.length ? ' · ' + itemNames.join(', ') : '');
+            }
+            btn.setAttribute('aria-label', aria);
+
+            btn.addEventListener('click', function () {
+              selected = key;
+              render();
+              renderDetail(key);
+            });
+
+            cell.appendChild(btn);
+            grid.appendChild(cell);
+          })(d);
+        }
+      }
+
+      function goto(y, m) {
+        while (m < 1) { m += 12; y--; }
+        while (m > 12) { m -= 12; y++; }
+        view = { y: y, m: m };
+        render();
+      }
+
+      chips.forEach(function (c) {
+        c.addEventListener('click', function () {
+          var p = c.getAttribute('data-month').split('-');
+          goto(+p[0], +p[1]);
+        });
+      });
+      prevBtn.addEventListener('click', function () { goto(view.y, view.m - 1); });
+      nextBtn.addEventListener('click', function () { goto(view.y, view.m + 1); });
+
+      /* 처음에는 다가올 여행이 있는 2027년 2월을 보여 준다 */
+      var p0 = '2027-02'.split('-');
+      view = { y: +p0[0], m: +p0[1] };
+      render();
+
+      /* 오늘이 여행 기간이면 오늘을, 아니면 아무것도 선택하지 않는다 */
+      if (DAYS[todayStr]) {
+        selected = todayStr;
+        render();
+        renderDetail(todayStr);
+      }
+
+      /* 달력 칸에 포커스가 있을 때 키보드 좌우 이동(접근성) */
+      grid.addEventListener('keydown', function (e) {
+        if (!e.target.closest('.cal-day')) return;
+        if (e.key === 'ArrowLeft') { e.preventDefault(); goto(view.y, view.m - 1); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); goto(view.y, view.m + 1); }
+      });
+    })();
+
+    /* =========================================================
+       4. 지도 (Leaflet + Google Maps 한국어 타일, 실패시 OSM 전환)
+       ========================================================= */
+    (function initMapWhenReady() {
+      var tries = 0;
+      function ready() {
+        if (window.L) { initMap(); return; }
+        tries++;
+        if (tries > 40) {
+          var m = document.getElementById('map');
+          if (m) m.innerHTML = '<div class="map-fallback-msg">지도를 불러오지 못했어요. 잠시 후 다시 열어 주세요.</div>';
+          return;
+        }
+        setTimeout(ready, 150);
+      }
+      function initMap() {
+        var mapEl = document.getElementById('map');
+        if (!mapEl || !window.L) return;
+
+        var map = L.map('map', {
+          zoomControl: true,
+          scrollWheelZoom: false,
+          attributionControl: true
+        }).setView([36.2, 138.2], 5);
+
+        /* --- 타일: Google Maps 한국어(지도/위성), 실패 시 OpenStreetMap --- */
+        var googleRoad = L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&hl=ko&x={x}&y={y}&z={z}', {
+          subdomains: ['0', '1', '2', '3'],
+          maxZoom: 19,
+          maxNativeZoom: 19,
+          attribution: '&copy; <a href="https://maps.google.com/" target="_blank" rel="noopener">Google Maps</a>'
+        });
+        var googleSat = L.tileLayer('https://mt{s}.google.com/vt/lyrs=y&hl=ko&x={x}&y={y}&z={z}', {
+          subdomains: ['0', '1', '2', '3'],
+          maxZoom: 19,
+          maxNativeZoom: 19,
+          attribution: '&copy; <a href="https://maps.google.com/" target="_blank" rel="noopener">Google Maps</a>'
+        });
+        var osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          crossOrigin: true,
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
+        });
+
+        var usingOSM = false;
+        var tileErrors = 0;
+        var tilesLoaded = false;
+        var activeGoogle = null;
+        var mapNote = document.querySelector('.map-note');
+        var layerChips = document.querySelectorAll('#mapLayerChips .pill');
+
+        function updateLayerChips(mode) {
+          layerChips.forEach(function (chip) {
+            var active = chip.getAttribute('data-layer') === mode;
+            chip.classList.toggle('active', active);
+            chip.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+        }
+
+        function switchToOSM() {
+          if (usingOSM) return;
+          usingOSM = true;
+          if (activeGoogle) {
+            try { map.removeLayer(activeGoogle); } catch (e) {}
+          }
+          if (!map.hasLayer(osm)) osm.addTo(map);
+          if (mapNote) mapNote.textContent = '지도 타일: OpenStreetMap (Google 타일 로드 실패로 자동 전환)';
+        }
+
+        function bindTileChecks(layer) {
+          layer.on('tileerror', function () {
+            if (layer !== activeGoogle || usingOSM) return;
+            tileErrors++;
+            if (tileErrors >= 4) switchToOSM();
+          });
+          layer.on('load', function () {
+            if (layer !== activeGoogle || usingOSM) return;
+            tilesLoaded = true;
+          });
+        }
+        bindTileChecks(googleRoad);
+        bindTileChecks(googleSat);
+
+        function setBase(mode) {
+          var next = mode === 'sat' ? googleSat : googleRoad;
+          updateLayerChips(mode);
+          if (activeGoogle) {
+            try { map.removeLayer(activeGoogle); } catch (e) {}
+          }
+          if (map.hasLayer(osm)) map.removeLayer(osm);
+          usingOSM = false;
+          tileErrors = 0;
+          tilesLoaded = false;
+          activeGoogle = next;
+          activeGoogle.addTo(map);
+          if (mapNote) {
+            mapNote.textContent = '지도 타일: Google Maps 한국어 (' + (mode === 'sat' ? '위성' : '지도') + ') · 로드 실패 시 OpenStreetMap 자동 전환';
+          }
+          /* 타일이 하나도 안 왔는데 에러 이벤트도 없을 때를 대비한 안전장치 */
+          setTimeout(function () {
+            if (activeGoogle === next && !tilesLoaded && !usingOSM) switchToOSM();
+          }, 6000);
+        }
+
+        layerChips.forEach(function (chip) {
+          chip.addEventListener('click', function () {
+            setBase(chip.getAttribute('data-layer'));
+          });
+        });
+
+        setBase('road');
+
+        /* --- 마커 --- */
+        var layer = L.layerGroup().addTo(map);
+        var markerByTrip = { kumamoto: [], sapporo: [], all: [] };
+
+        function makeIcon(p) {
+          var cat = CAT_BY_ICON[p.emoji] || 'golf';
+          var cls = cat === 'sight' ? 'pin pin-sight' : (p.kind === 'done' ? 'pin pin-done' : 'pin pin-plan');
+          return L.divIcon({
+            className: 'pin-wrap',
+            html: '<div class="' + cls + '"><span>' + p.emoji + '</span></div>',
+            iconSize: [32, 32],
+            iconAnchor: [16, 30],
+            popupAnchor: [0, -30]
+          });
+        }
+
+        PLACES.forEach(function (p) {
+          var marker = L.marker([p.lat, p.lng], { icon: makeIcon(p), title: p.name, keyboard: true });
+          var metaCls = p.kind === 'done' ? 'popup-meta is-done' : 'popup-meta';
+          var catName = CAT_NAMES[CAT_BY_ICON[p.emoji] || 'golf'] || '';
+          var popupHtml =
+            '<div class="popup-name">' + p.emoji + ' ' + p.name + '</div>' +
+            '<div><span class="' + metaCls + '">' + catName + ' · ' + p.date + '</span></div>' +
+            '<div class="popup-note">📍 ' + p.region + (p.note ? ' · ' + p.note : '') + '</div>' +
+            '<a class="popup-link' + (p.kind === 'done' ? ' is-done' : '') + '" href="https://www.google.com/maps/search/?api=1&query=' + p.lat + ',' + p.lng + '" target="_blank" rel="noopener">구글 지도에서 열기 ↗</a>';
+          marker.bindPopup(popupHtml);
+          marker._tripId = p.trip;
+          markerByTrip[p.trip].push(marker);
+          markerByTrip.all.push(marker);
+        });
+
+        function fitTo(filter) {
+          var list = markerByTrip[filter] || markerByTrip.all;
+          layer.clearLayers();
+          list.forEach(function (mk) { layer.addLayer(mk); });
+          if (!list.length) return;
+          if (list.length === 1) {
+            map.setView(list[0].getLatLng(), 13);
+            return;
+          }
+          var bounds = L.latLngBounds(list.map(function (mk) { return mk.getLatLng(); }));
+          map.fitBounds(bounds, { padding: [44, 44], maxZoom: 13, animate: true });
+        }
+
+        var mapChips = document.querySelectorAll('#mapChips .pill');
+        mapChips.forEach(function (chip) {
+          chip.addEventListener('click', function () {
+            mapChips.forEach(function (c) { c.classList.remove('active'); });
+            chip.classList.add('active');
+            fitTo(chip.getAttribute('data-filter'));
+          });
+        });
+
+        fitTo('all');
+
+        /* 컨테이너 크기 변동(폰트 로드 등) 대비 */
+        window.addEventListener('resize', function () { map.invalidateSize(); });
+        setTimeout(function () { map.invalidateSize(); }, 400);
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', ready);
+      } else {
+        ready();
+      }
+    })();
+  </script>
+</body>
+</html>
