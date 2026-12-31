@@ -514,7 +514,7 @@
       height: 100%;
       display: flex;
       flex-direction: column;
-      align-items: center;
+      align-items: stretch;
       justify-content: flex-start;
       text-align: center;
       gap: 3px;
@@ -529,16 +529,43 @@
       position: relative;
       transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
       font-variant-numeric: tabular-nums;
-      padding: 7px 3px 5px;
+      padding: 7px 2px 5px;
       overflow: hidden;
+    }
+
+    /* 날짜 숫자(위쪽 좌측) + 공휴일 이름(숫자 바로 오른쪽 인라인) */
+    .cal-day .day-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: flex-start;
+      gap: 2px;
+      width: 100%;
+      min-width: 0;
+      line-height: 1;
     }
 
     .cal-day .day-num {
       display: block;
-      width: 100%;
+      flex: none;
       line-height: 1;
-      text-align: center;
+      text-align: left;
     }
+
+    .cal-day .day-hol {
+      flex: 0 1 auto;
+      min-width: 0;
+      font-size: clamp(6.5px, 1.8vw, 10px);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.05em;
+      color: #ff7b7b;
+      white-space: nowrap;
+    }
+
+    .cal-day .day-num.is-holiday { color: #ff7b7b; }
+
+    /* 오늘 표시 점(우측 상단)과 공휴일 이름이 겹치지 않도록 */
+    .cal-day.is-today .day-head { padding-right: 7px; }
 
     .cal-day:hover, .cal-day:focus-visible {
       background: rgba(255, 255, 255, 0.09);
@@ -664,6 +691,7 @@
     .swatch-done { background: linear-gradient(160deg, #2dd4a7, #f5b74b); }
     .swatch-plan { background: #1d63ff; }
     .swatch-today { background: var(--amber); border-radius: 50%; width: 8px; height: 8px; }
+    .swatch-holiday { background: #ff7b7b; border-radius: 50%; width: 8px; height: 8px; }
 
     .cal-detail {
       margin-top: 16px;
@@ -710,6 +738,21 @@
       padding: 4px 10px;
       border-radius: 999px;
       white-space: nowrap;
+    }
+
+    .detail-holiday {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #ff9b9b;
+      background: rgba(255, 123, 123, 0.14);
+      border: 1px solid rgba(255, 123, 123, 0.38);
+      padding: 4px 10px;
+      border-radius: 999px;
+      line-height: 1.35;
+      max-width: 100%;
     }
 
     .detail-summary {
@@ -862,12 +905,14 @@
       .cal-grid { gap: 3px; }
       .cal-cell { min-height: 54px; }
       .cal-day {
-        padding: 5px 0 3px;
+        padding: 5px 1px 3px;
         gap: 2px;
         border-radius: 10px;
       }
       .month-badge { font-size: 11.5px; padding: 4px 10px; }
       .cal-day .day-num { font-size: 12.5px; }
+      .cal-day .day-head { gap: 1px; }
+      .cal-day .day-hol { font-size: clamp(6.1px, 1.75vw, 9.5px); letter-spacing: -0.05em; }
       .cal-day .day-item { font-size: clamp(6.8px, 2.1vw, 9.5px); gap: 0.5px; }
       .cal-day .day-items { gap: 1.5px; }
       .cal-day .day-item.is-long { font-size: clamp(6.2px, 1.9vw, 8.5px); }
@@ -1202,6 +1247,7 @@
         <span><i class="swatch swatch-done"></i> 다녀온 여행 · 2026 북해도</span>
         <span><i class="swatch swatch-plan"></i> 예정 여행 · 2027 구마모토</span>
         <span><i class="swatch swatch-today"></i> 오늘</span>
+        <span><i class="swatch swatch-holiday"></i> 공휴일</span>
         <span class="legend-types">⛳ 골프 · 🏞️ 관광 · 🍽️ 식사 · ✈️ 이동 · 🏨 숙소</span>
       </div>
 
@@ -1388,6 +1434,81 @@
       ] }
     };
 
+    /* 한국 공휴일 (2025 ~ 2027년) — 우주항공청 월력요항·관공서의 공휴일에 관한 규정 기준
+       s: 달력 칸에 표시하는 짧은 이름(최대 4글자), n: 상세 바에 표시하는 전체 이름 */
+    var HOLIDAYS = {
+      /* ---- 2025년 ---- */
+      '2025-01-01': { s: '신정', n: '신정' },
+      '2025-01-27': { s: '임시휴일', n: '설 연휴 임시공휴일' },
+      '2025-01-28': { s: '설연휴', n: '설날 연휴 (설날 전날)' },
+      '2025-01-29': { s: '설날', n: '설날' },
+      '2025-01-30': { s: '설연휴', n: '설날 연휴 (설날 다음 날)' },
+      '2025-03-01': { s: '삼일절', n: '삼일절' },
+      '2025-03-03': { s: '대체휴일', n: '삼일절 대체공휴일' },
+      '2025-05-05': { s: '어린이날', n: '어린이날 · 부처님오신날' },
+      '2025-05-06': { s: '대체휴일', n: '어린이날 · 부처님오신날 대체공휴일' },
+      '2025-06-03': { s: '대선', n: '제21대 대통령 선거일 (임시공휴일)' },
+      '2025-06-06': { s: '현충일', n: '현충일' },
+      '2025-08-15': { s: '광복절', n: '광복절' },
+      '2025-10-03': { s: '개천절', n: '개천절' },
+      '2025-10-05': { s: '추석연휴', n: '추석 연휴 (추석 전날)' },
+      '2025-10-06': { s: '추석', n: '추석' },
+      '2025-10-07': { s: '추석연휴', n: '추석 연휴 (추석 다음 날)' },
+      '2025-10-08': { s: '대체휴일', n: '추석 대체공휴일' },
+      '2025-10-09': { s: '한글날', n: '한글날' },
+      '2025-12-25': { s: '성탄절', n: '성탄절' },
+
+      /* ---- 2026년 ---- */
+      '2026-01-01': { s: '신정', n: '신정' },
+      '2026-02-16': { s: '설연휴', n: '설날 연휴 (설날 전날)' },
+      '2026-02-17': { s: '설날', n: '설날' },
+      '2026-02-18': { s: '설연휴', n: '설날 연휴 (설날 다음 날)' },
+      '2026-03-01': { s: '삼일절', n: '삼일절' },
+      '2026-03-02': { s: '대체휴일', n: '삼일절 대체공휴일' },
+      '2026-05-01': { s: '노동절', n: '노동절' },
+      '2026-05-05': { s: '어린이날', n: '어린이날' },
+      '2026-05-24': { s: '부처님', n: '부처님오신날' },
+      '2026-05-25': { s: '대체휴일', n: '부처님오신날 대체공휴일' },
+      '2026-06-03': { s: '지방선거', n: '제9회 전국동시지방선거일' },
+      '2026-06-06': { s: '현충일', n: '현충일' },
+      '2026-07-17': { s: '제헌절', n: '제헌절' },
+      '2026-08-15': { s: '광복절', n: '광복절' },
+      '2026-08-17': { s: '대체휴일', n: '광복절 대체공휴일' },
+      '2026-09-24': { s: '추석연휴', n: '추석 연휴 (추석 전날)' },
+      '2026-09-25': { s: '추석', n: '추석' },
+      '2026-09-26': { s: '추석연휴', n: '추석 연휴 (추석 다음 날)' },
+      '2026-10-03': { s: '개천절', n: '개천절' },
+      '2026-10-05': { s: '대체휴일', n: '개천절 대체공휴일' },
+      '2026-10-09': { s: '한글날', n: '한글날' },
+      '2026-12-25': { s: '성탄절', n: '성탄절' },
+
+      /* ---- 2027년 ---- */
+      '2027-01-01': { s: '신정', n: '신정' },
+      '2027-02-06': { s: '설연휴', n: '설날 연휴 (설날 전날)' },
+      '2027-02-07': { s: '설날', n: '설날' },
+      '2027-02-08': { s: '설연휴', n: '설날 연휴 (설날 다음 날)' },
+      '2027-02-09': { s: '대체휴일', n: '설날 대체공휴일' },
+      '2027-03-01': { s: '삼일절', n: '삼일절' },
+      '2027-05-01': { s: '노동절', n: '노동절' },
+      '2027-05-03': { s: '대체휴일', n: '노동절 대체공휴일' },
+      '2027-05-05': { s: '어린이날', n: '어린이날' },
+      '2027-05-13': { s: '부처님', n: '부처님오신날' },
+      '2027-06-06': { s: '현충일', n: '현충일' },
+      '2027-07-17': { s: '제헌절', n: '제헌절' },
+      '2027-07-19': { s: '대체휴일', n: '제헌절 대체공휴일' },
+      '2027-08-15': { s: '광복절', n: '광복절' },
+      '2027-08-16': { s: '대체휴일', n: '광복절 대체공휴일' },
+      '2027-09-14': { s: '추석연휴', n: '추석 연휴 (추석 전날)' },
+      '2027-09-15': { s: '추석', n: '추석' },
+      '2027-09-16': { s: '추석연휴', n: '추석 연휴 (추석 다음 날)' },
+      '2027-10-03': { s: '개천절', n: '개천절' },
+      '2027-10-04': { s: '대체휴일', n: '개천절 대체공휴일' },
+      '2027-10-09': { s: '한글날', n: '한글날' },
+      '2027-10-11': { s: '대체휴일', n: '한글날 대체공휴일' },
+      '2027-12-25': { s: '성탄절', n: '성탄절' },
+      '2027-12-27': { s: '대체휴일', n: '성탄절 대체공휴일' }
+    };
+
     /* 지도 마커: 실제 좌표 (북해도 = 원본 HTML 좌표, 구마모토 = 원본에 적힌 장소명을 지오코딩한 좌표) */
     var PLACES = [
       /* ---- 2027 구마모토 · 아소 (갈 곳) ---- */
@@ -1528,10 +1649,16 @@
         var dow = WEEK[new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay()];
         var dateText = p[0] + '년 ' + (+p[1]) + '월 ' + (+p[2]) + '일 (' + dow + ')';
         var day = DAYS[dateKey];
+        var hol = HOLIDAYS[dateKey];
+        var holBadge = hol
+          ? '<span class="detail-holiday"><i class="swatch swatch-holiday"></i>공휴일 · ' + hol.n + '</span>'
+          : '';
         if (!day) {
           detail.innerHTML =
-            '<div class="detail-top"><span class="detail-date">' + dateText + '</span></div>' +
-            '<p class="detail-sub" style="text-align:left;padding:0;">이 날은 여행 일정이 없어요. 색칠된 날짜를 눌러 보세요.</p>';
+            '<div class="detail-top"><span class="detail-date">' + dateText + '</span>' + holBadge + '</div>' +
+            '<p class="detail-sub" style="text-align:left;padding:0;">' +
+              (hol ? '이 날은 공휴일(' + hol.n + ')이에요. 여행 일정은 없어요.' : '이 날은 여행 일정이 없어요. 색칠된 날짜를 눌러 보세요.') +
+            '</p>';
           return;
         }
         var trip = TRIPS[day.trip];
@@ -1552,6 +1679,7 @@
             '<span class="badge ' + badgeCls + '">' + trip.name + ' · ' + day.label + '</span>' +
             '<span class="detail-region">' + regionText(trip) + '</span>' +
             '<span class="detail-date">' + dateText + '</span>' +
+            holBadge +
           '</div>' +
           '<div class="detail-items">' + itemsHtml + '</div>' +
           '<a class="' + linkCls + '" href="' + trip.url + '" target="_blank" rel="noopener">' + trip.short + ' 전체 일정 보기 →</a>';
@@ -1588,10 +1716,22 @@
             if (key === todayStr) btn.classList.add('is-today');
             if (key === selected) { btn.classList.add('is-selected'); btn.setAttribute('aria-pressed', 'true'); }
 
+            var hol = HOLIDAYS[key];
+            if (hol) btn.classList.add('is-holiday');
+
+            var head = document.createElement('span');
+            head.className = 'day-head';
             var num = document.createElement('span');
-            num.className = 'day-num' + (dowIdx === 0 ? ' dow-sun' : (dowIdx === 6 ? ' dow-sat' : ''));
+            num.className = 'day-num' + (dowIdx === 0 ? ' dow-sun' : (dowIdx === 6 ? ' dow-sat' : '')) + (hol ? ' is-holiday' : '');
             num.textContent = d;
-            btn.appendChild(num);
+            head.appendChild(num);
+            if (hol) {
+              var holLabel = document.createElement('span');
+              holLabel.className = 'day-hol';
+              holLabel.textContent = hol.s;
+              head.appendChild(holLabel);
+            }
+            btn.appendChild(head);
 
             if (day) {
               var cellItems = (day.items || []).filter(function (it) { return !!(it.s && it.s.length); });
@@ -1617,6 +1757,7 @@
             }
 
             var aria = view.y + '년 ' + view.m + '월 ' + d + '일 (' + WEEK[dowIdx] + ')';
+            if (hol) aria += ' · 공휴일 ' + hol.n;
             if (day) {
               var itemNames = (day.items || []).map(function (it) {
                 return (TYPE_NAMES[it.t] ? TYPE_NAMES[it.t] + ' ' : '') + it.name;
