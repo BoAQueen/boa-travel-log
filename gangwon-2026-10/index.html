@@ -24,6 +24,11 @@
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
         .review-box { margin-top: 6px; padding: 8px 10px; background-color: #f8fafc; border-left: 3px solid #fbbf24; border-radius: 4px; font-size: 0.75rem; color: #475569; line-height: 1.5; }
 
+        /* 사용예산 탭 버튼 */
+        .tab-btn { background-color: #f8fafc; color: #374151; border-color: #e5e7eb; cursor: pointer; }
+        .tab-btn:hover { background-color: #16a34a; color: #fff; border-color: #16a34a; }
+        .tab-btn.active { background-color: #065f46; color: #fff; border-color: #065f46; }
+
         /* 지도 커스텀 아이콘 스타일 */
         .custom-emoji-icon { background: none; border: none; text-align: center; line-height: 1; outline: none; }
 
@@ -42,6 +47,8 @@
             .sticky a, .sticky button { display: none !important; }
             .schedule-table { min-width: 100% !important; }
             .overflow-x-auto { overflow: visible !important; }
+            .tab-panel { display: block !important; }
+            .tab-btn { display: none !important; }
             section { page-break-inside: avoid; margin-bottom: 20px; }
         }
     </style>
@@ -59,23 +66,28 @@
         </div>
         <h1 class="text-3xl md:text-4xl font-extrabold mb-2 text-white">⛳ 2026 강원 고성·평창 골프여행</h1>
         <p class="text-emerald-50 text-lg">2026.10.09 (금) - 2026.10.11 (일) (2박 3일 · 3라운드 · 한글날 연휴)</p>
-        <p class="text-xs mt-2 opacity-85">🏨 숙소: 현대수리조트 2실 (10/9·10/10) · 10/11 평창부강아파트 (숙박 없이 애들만)</p>
+        <p class="text-xs mt-2 opacity-85">🏨 숙소: 파인리즈리조트 (10/9~10/10 28평형 2실 · 10/10~10/11 54평형 1실) · 10/11 평창부강아파트 (숙박 없이 애들만)</p>
         <p class="text-xs mt-1 opacity-80">⛳ 파인리즈CC 파인-레이크 · 리츠-레이크 (2회) / 웰리힐리CC 북코스 (1회) · 카트배정 4vs4 · 2vs2vs2vs2</p>
     </div>
 
-    <!-- Sticky Navigation -->
+    <!-- Sticky Navigation (탭 전환) -->
     <div class="sticky top-0 bg-white/90 backdrop-blur-md p-3 flex flex-nowrap gap-2 border-b overflow-x-auto scrollbar-hide z-50 shadow-sm">
-        <a href="#day1" class="shrink-0 px-4 py-2 rounded-xl border border-gray-200 bg-gray-50 hover:bg-green-600 hover:text-white hover:border-green-600 text-sm font-semibold transition-all text-gray-700">10/9 (금)</a>
-        <a href="#day2" class="shrink-0 px-4 py-2 rounded-xl border border-gray-200 bg-gray-50 hover:bg-green-600 hover:text-white hover:border-green-600 text-sm font-semibold transition-all text-gray-700">10/10 (토)</a>
-        <a href="#day3" class="shrink-0 px-4 py-2 rounded-xl border border-gray-200 bg-gray-50 hover:bg-green-600 hover:text-white hover:border-green-600 text-sm font-semibold transition-all text-gray-700">10/11 (일)</a>
-        <a href="#map" class="shrink-0 px-5 py-2 rounded-xl border bg-blue-100 text-blue-800 font-bold hover:bg-blue-600 hover:text-white transition-all ml-auto">🗺️ 전체 지도</a>
-        <a href="#budget" class="shrink-0 px-5 py-2 rounded-xl border bg-yellow-100 text-yellow-900 font-bold hover:bg-yellow-500 hover:text-white transition-all">💰 예산</a>
-        <button onclick="downloadExcel()" class="shrink-0 px-5 py-2 rounded-xl border bg-emerald-100 text-emerald-900 font-bold hover:bg-emerald-600 hover:text-white transition-all shadow-sm flex items-center gap-1">📊 엑셀다운</button>
+        <button type="button" data-tab-btn="schedule" onclick="showTab('schedule')" class="tab-btn shrink-0 px-5 py-2 rounded-xl border text-sm font-bold transition-all">📅 일정표</button>
+        <button type="button" data-tab-btn="map" onclick="showTab('map')" class="tab-btn shrink-0 px-5 py-2 rounded-xl border text-sm font-bold transition-all">🗺️ 지도</button>
+        <button type="button" data-tab-btn="budget" onclick="showTab('budget')" class="tab-btn shrink-0 px-5 py-2 rounded-xl border text-sm font-bold transition-all">💰 사용예산</button>
+        <span class="shrink-0 self-stretch w-px bg-gray-200 mx-1" aria-hidden="true"></span>
+        <a href="#day1" onclick="showTab('schedule')" class="shrink-0 px-4 py-2 rounded-xl border border-gray-200 bg-gray-50 hover:bg-green-600 hover:text-white hover:border-green-600 text-sm font-semibold transition-all text-gray-700">10/9 (금)</a>
+        <a href="#day2" onclick="showTab('schedule')" class="shrink-0 px-4 py-2 rounded-xl border border-gray-200 bg-gray-50 hover:bg-green-600 hover:text-white hover:border-green-600 text-sm font-semibold transition-all text-gray-700">10/10 (토)</a>
+        <a href="#day3" onclick="showTab('schedule')" class="shrink-0 px-4 py-2 rounded-xl border border-gray-200 bg-gray-50 hover:bg-green-600 hover:text-white hover:border-green-600 text-sm font-semibold transition-all text-gray-700">10/11 (일)</a>
+        <button onclick="downloadExcel()" class="shrink-0 px-5 py-2 rounded-xl border bg-emerald-100 text-emerald-900 font-bold hover:bg-emerald-600 hover:text-white transition-all shadow-sm flex items-center gap-1 ml-auto">📊 엑셀다운</button>
         <button onclick="window.print()" class="shrink-0 px-5 py-2 rounded-xl border bg-gray-800 text-white font-bold hover:bg-gray-600 transition-all shadow-sm flex items-center gap-1">🖨️ PDF다운</button>
     </div>
 
     <!-- Contents List -->
-    <div class="p-4 md:p-8 space-y-12 bg-white rounded-b-3xl">
+    <div class="p-4 md:p-8 bg-white rounded-b-3xl">
+
+      <!-- TAB 1: 일정표 -->
+      <div id="tab-schedule" class="tab-panel space-y-12">
 
         <!-- 한눈에 요약 -->
         <div class="bg-sky-50 rounded-xl p-4 border border-sky-100">
@@ -84,7 +96,8 @@
                 • <strong>일정:</strong> 10/9(금·한글날) 고성 도착 · 10/10(토) 고성 · 10/11(일) 아침 강릉 도착 → 속사 → 평창<br>
                 • <strong>골프 3라운드:</strong> 10/9 파인리즈CC 파인-레이크 (16:57 / 17:04) · 10/10 파인리즈CC 리츠-레이크 (16:50 / 16:57) · 10/11 웰리힐리CC 북코스 (13:26 / 13:34)<br>
                 • <strong>그린피 (1인):</strong> 15만원 + 15만원 + 15.5만원 = <strong>45.5만원</strong> (파인리즈 2회 카트비 면제 · 노캐디)<br>
-                • <strong>숙소:</strong> 현대수리조트 2실 — 1실: 한, 최, 홍 / 2실: 정, 김, 애들 4인 · 10/11 평창부강아파트는 숙박 없이 애들만
+                • <strong>숙소:</strong> 파인리즈리조트 — 10/9~10/10 28평형 2실 (380,000원) · 10/10~10/11 54평형 1실 (400,000원) = <strong>780,000원</strong> (정산 사진 기준 800,100원) · 10/11 평창부강아파트는 숙박 없이 애들만<br>
+                • <strong>예산:</strong> 상단 <strong>💰 사용예산</strong> 탭에 여행 정산표(2,441,730원) · 카드명세서 확인 결제 · 계획 그린피를 구분해 정리
             </p>
         </div>
 
@@ -134,11 +147,11 @@
                             <td class="p-3 font-semibold text-gray-600">-</td>
                             <td class="p-3">
                                 <span class="inline-block bg-orange-100 text-orange-700 px-2 py-0.5 rounded text-xs font-bold mb-1">숙박</span><br>
-                                <span class="font-bold">현대수리조트 2실</span>
-                                <div class="review-box"><strong>🛏️ 객실:</strong> 1실: 한, 최, 홍 / 2실: 정, 김, 애들 4인<br><strong>📍 주소:</strong> 강원특별자치도 속초시 이목로 153</div>
+                                <span class="font-bold">파인리즈리조트 28평형 2실</span>
+                                <div class="review-box"><strong>🛏️ 객실:</strong> 28평형 2실 · 10/9(금)~10/10(토) 1박<br><strong>💰 숙박비:</strong> 380,000원 (2실 합계)<br><strong>📍 주소:</strong> 강원특별자치도 고성군 토성면 잼버리동로 267 (파인리즈CC와 같은 단지)</div>
                             </td>
-                            <td class="p-3 text-gray-400">-</td>
-                            <td class="p-3 text-center whitespace-nowrap"><a href="https://maps.google.com/?cid=11415138841950078428" target="_blank" rel="noopener" class="text-emerald-600 hover:underline">🗺️ 구글 지도</a><br><a href="https://place.map.kakao.com/17101514" target="_blank" rel="noopener" class="text-blue-500 hover:underline">🗺️ 카카오맵</a></td>
+                            <td class="p-3 font-bold text-orange-700">380,000원<br><span class="text-[10px] text-gray-500 font-normal">2실 합계</span></td>
+                            <td class="p-3 text-center whitespace-nowrap"><a href="https://maps.google.com/?cid=8889703647357975491" target="_blank" rel="noopener" class="text-emerald-600 hover:underline">🗺️ 구글 지도</a><br><a href="https://place.map.kakao.com/11592028" target="_blank" rel="noopener" class="text-blue-500 hover:underline">🗺️ 카카오맵</a></td>
                         </tr>
                     </tbody>
                 </table>
@@ -182,11 +195,11 @@
                             <td class="p-3 font-semibold text-gray-600">-</td>
                             <td class="p-3">
                                 <span class="inline-block bg-orange-100 text-orange-700 px-2 py-0.5 rounded text-xs font-bold mb-1">숙박</span><br>
-                                <span class="font-bold">현대수리조트 2실</span>
-                                <div class="review-box"><strong>🛏️ 객실:</strong> 1실: 한, 최, 홍 / 2실: 정, 김, 애들 4인<br><strong>📍 주소:</strong> 강원특별자치도 속초시 이목로 153</div>
+                                <span class="font-bold">파인리즈리조트 54평형 1실</span>
+                                <div class="review-box"><strong>🛏️ 객실:</strong> 54평형 1실 · 10/10(토)~10/11(일) 1박<br><strong>💰 숙박비:</strong> 400,000원 (1실)<br><strong>📍 주소:</strong> 강원특별자치도 고성군 토성면 잼버리동로 267 (파인리즈CC와 같은 단지)</div>
                             </td>
-                            <td class="p-3 text-gray-400">-</td>
-                            <td class="p-3 text-center whitespace-nowrap"><a href="https://maps.google.com/?cid=11415138841950078428" target="_blank" rel="noopener" class="text-emerald-600 hover:underline">🗺️ 구글 지도</a><br><a href="https://place.map.kakao.com/17101514" target="_blank" rel="noopener" class="text-blue-500 hover:underline">🗺️ 카카오맵</a></td>
+                            <td class="p-3 font-bold text-orange-700">400,000원<br><span class="text-[10px] text-gray-500 font-normal">1실</span></td>
+                            <td class="p-3 text-center whitespace-nowrap"><a href="https://maps.google.com/?cid=8889703647357975491" target="_blank" rel="noopener" class="text-emerald-600 hover:underline">🗺️ 구글 지도</a><br><a href="https://place.map.kakao.com/11592028" target="_blank" rel="noopener" class="text-blue-500 hover:underline">🗺️ 카카오맵</a></td>
                         </tr>
                     </tbody>
                 </table>
@@ -250,17 +263,200 @@
                 </table>
             </div>
         </section>
+      </div><!-- /#tab-schedule -->
 
-        <!-- Map Section -->
-        <section id="map" class="mt-12 bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+      <!-- TAB 2: 지도 -->
+      <div id="tab-map" class="tab-panel hidden">
+        <section id="map" class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
             <h2 class="text-2xl font-bold mb-4 flex items-center gap-2"><span class="text-3xl">🗺️</span> 전체 여정 지도</h2>
             <div id="leaflet-map" class="w-full h-[500px] rounded-xl z-0"></div>
+            <p class="text-xs text-gray-500 mt-3">🏨 파인리즈리조트(10/9~10/11 숙박) 포함 · 마커를 누르면 장소 설명과 지도 링크가 열립니다.</p>
         </section>
+      </div>
 
-        <!-- Budget Section -->
-        <section id="budget" class="mt-12 bg-white p-4 md:p-6 rounded-2xl shadow-sm border border-gray-200">
-            <h2 class="text-2xl font-bold mb-4 flex items-center gap-2"><span class="text-3xl">💰</span> 예산 정리 (그린피 · 원문 금액만)</h2>
-            <p class="text-sm text-gray-600 mb-6">* 원문에 금액이 적힌 항목은 <strong class="text-blue-600 font-bold">그린피</strong>뿐입니다. 숙박비·식비·웰리힐리 카트비는 원문에 금액이 없어 비워 두었습니다.</p>
+      <!-- TAB 3: 사용예산 -->
+      <div id="tab-budget" class="tab-panel hidden">
+        <section id="budget" class="bg-white p-4 md:p-6 rounded-2xl shadow-sm border border-gray-200">
+            <h2 class="text-2xl font-bold mb-3 flex items-center gap-2"><span class="text-3xl">💰</span> 사용예산</h2>
+            <p class="text-sm text-gray-600 mb-6 leading-relaxed">
+                이 탭은 <strong>① 여행 뒤 가족 간 정산 사진(고성여행경비정산)</strong>에 적힌 금액과
+                <strong>② 2026년 10·11월 카드명세서에서 실제로 확인된 결제</strong>를 서로 다른 기준으로 나눠 정리했습니다.
+                두 기준은 합산하지 않았고, 명세서에서 확인되지 않은 금액은 지어내지 않았습니다.
+            </p>
+
+            <!-- (1) 카드명세서에서 확인된 실제 결제 -->
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 mb-10">
+                <h3 class="text-lg font-bold text-emerald-900 mb-1">💳 카드명세서에서 확인된 실제 결제 (2026.10.09 ~ 10.11)</h3>
+                <p class="text-xs text-emerald-800 mb-3">
+                    이용기간이 여행(10/9~10/11)과 겹치는 <strong>10월·11월 카드명세서</strong>에서 확인된 결제만 담았습니다.
+                    날짜·가맹점·분류·금액만 표시하며 카드사·카드번호는 싣지 않습니다.
+                </p>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm border-collapse bg-white rounded">
+                        <thead>
+                            <tr class="bg-emerald-100 text-emerald-900">
+                                <th class="p-2 border-b whitespace-nowrap">날짜</th>
+                                <th class="p-2 border-b">가맹점</th>
+                                <th class="p-2 border-b whitespace-nowrap">분류</th>
+                                <th class="p-2 border-b text-right whitespace-nowrap">결제금액</th>
+                                <th class="p-2 border-b">메모</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-emerald-100">
+                            <tr>
+                                <td class="p-2 font-semibold whitespace-nowrap">10/9 (금)</td>
+                                <td class="p-2 font-bold">주식회사 에이치제이파인리즈리조트</td>
+                                <td class="p-2 whitespace-nowrap">⛳ 골프(추정)</td>
+                                <td class="p-2 text-right whitespace-nowrap font-bold">300,000 원</td>
+                                <td class="p-2 text-xs text-gray-500">파인리즈CC와 같은 단지·법인 · 그린피 15만원 × 2인과 금액 일치</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 font-semibold whitespace-nowrap">10/10 (토)</td>
+                                <td class="p-2 font-bold">주식회사 에이치제이파인리즈리조트</td>
+                                <td class="p-2 whitespace-nowrap">⛳ 골프(추정)</td>
+                                <td class="p-2 text-right whitespace-nowrap font-bold">300,000 원</td>
+                                <td class="p-2 text-xs text-gray-500">파인리즈CC와 같은 단지·법인 · 그린피 15만원 × 2인과 금액 일치</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 font-semibold whitespace-nowrap">10/11 (일)</td>
+                                <td class="p-2 font-bold">신안종합리조트(주)</td>
+                                <td class="p-2 whitespace-nowrap">⛳ 골프(추정)</td>
+                                <td class="p-2 text-right whitespace-nowrap font-bold">175,000 원</td>
+                                <td class="p-2 text-xs text-gray-500">웰리힐리CC 운영사 · 그린피 15.5만원 포함(세부 내역 미확인)</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 font-semibold whitespace-nowrap">10/11 (일)</td>
+                                <td class="p-2 font-bold">(주)에스엠하이플러스</td>
+                                <td class="p-2 whitespace-nowrap">🧾 기타(하이패스)</td>
+                                <td class="p-2 text-right whitespace-nowrap font-bold">50,000 원 × 2건<br><span class="text-xs text-gray-500 font-normal">할인 -10,000원 → 청구 90,000원</span></td>
+                                <td class="p-2 text-xs text-gray-500">하이패스 충전(하이머니) · 2건 중 1건 10,000원 할인</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                    <div class="p-4 rounded-xl bg-white border border-emerald-100 text-sm leading-6">
+                        <p class="font-bold text-gray-800 mb-2">분류별 · 합계 (승인금액 기준)</p>
+                        <p>⛳ 골프(추정) <strong>775,000원</strong></p>
+                        <p>🏨 숙소 <strong>0원</strong> <span class="text-xs text-gray-500">(명세서에 별도 숙박 결제 없음)</span></p>
+                        <p>🍽️ 식비 <strong>0원</strong> <span class="text-xs text-gray-500">(음식점 결제 미확인)</span></p>
+                        <p>☕ 카페/간식 <strong>0원</strong></p>
+                        <p>🧾 기타(하이패스 충전) <strong>100,000원</strong></p>
+                        <hr class="my-2">
+                        <p class="font-extrabold text-emerald-800 text-base">승인 합계 875,000원<br>할인 반영 청구 865,000원</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-white border border-emerald-100">
+                        <p class="text-sm font-bold text-gray-700 mb-1 text-center">일자별 결제 금액</p>
+                        <canvas id="cardDailyChart"></canvas>
+                    </div>
+                    <div class="p-3 rounded-xl bg-white border border-emerald-100">
+                        <p class="text-sm font-bold text-gray-700 mb-1 text-center">분류별 결제 금액</p>
+                        <canvas id="cardChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="mt-3 p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed space-y-1">
+                    <p class="font-bold">⚠️ 확인 범위와 한계 (있는 그대로)</p>
+                    <p>• 2026-08-14 ~ 11-05 카카오메일 휴면 기간에 카드사 명세서 메일이 거의 수신되지 않았습니다. 그래서 <strong>9·10월 이메일 명세서가 비어 있고</strong>, 다른 카드사의 10월 명세서도 확인할 수 없었습니다.</p>
+                    <p>• 이메일로 받지 못한 <strong>10월 명세서(2026-10-25 결제분)</strong> 1통은 카드사 명세서 열람 링크에서 해당 월을 직접 조회해 확인했습니다(이용기간 9/13~10/12, 이 여행 기간 결제 3건).</p>
+                    <p>• 확인된 10월·11월 명세서에서 <strong>이 기간 음식점·카페 결제는 0건</strong>입니다. 다른 카드·현금·계좌이체 결제는 명세서로 확인할 수 없어 지어내지 않았고, 일정표의 식당 이름은 원문 계획 표기 그대로 두었습니다.</p>
+                    <p>• 10/9·10/10 파인리즈리조트 300,000원 × 2건은 그린피 150,000원 × 2인과 금액이 맞아 <strong>골프 결제로 추정</strong>했습니다. 10/11 신안종합리조트(주) 175,000원은 웰리힐리CC 운영사 결제로, 그린피 155,000원이 포함된 금액으로 보입니다(세부 내역 미확인).</p>
+                    <p>• 10/11 (주)에스엠하이플러스 50,000원 × 2건은 하이패스 충전으로 보이며, 1건에 10,000원 할인이 붙어 실제 청구는 90,000원입니다.</p>
+                    <p>• 숙박 정산액(800,100원)은 아래 정산표 기준이며 위 카드명세서 결제와 <strong>중복 합산하지 않았습니다</strong>. 명세서에 파인리즈리조트 '숙박'으로 특정되는 별도 결제는 잡혀 있지 않습니다.</p>
+                </div>
+            </div>
+
+            <!-- (2) 여행 정산표 -->
+            <div class="rounded-xl border border-sky-200 bg-sky-50/40 p-4 mb-10">
+                <h3 class="text-lg font-bold text-sky-900 mb-1">🧾 여행 정산표 (가족 간 정산 사진 원문 그대로)</h3>
+                <p class="text-xs text-sky-800 mb-3">5팀 13명 · 정산 총합(그린피 본액 제외) <strong>2,441,730원</strong></p>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm border-collapse bg-white rounded">
+                        <thead>
+                            <tr class="bg-sky-100 text-sky-900">
+                                <th class="p-2 border-b whitespace-nowrap">구분</th>
+                                <th class="p-2 border-b">항목</th>
+                                <th class="p-2 border-b text-right whitespace-nowrap">금액</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-sky-100">
+                            <tr>
+                                <td class="p-2 font-bold whitespace-nowrap">🏨 숙박</td>
+                                <td class="p-2">파인리즈리조트 — <strong>10/9~10 28평형 2실 380,000원</strong> + <strong>10/10~11 54평형 1실 400,000원</strong> = 780,000원<br><span class="text-xs text-gray-500">정산표 금액은 800,100원 → 예약 금액과 20,100원 차이 (두 금액 모두 표기)</span></td>
+                                <td class="p-2 text-right whitespace-nowrap font-bold">800,100 원</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 font-bold whitespace-nowrap align-top" rowspan="5">🍽️ 식대</td>
+                                <td class="p-2">9일 저녁 · 회</td>
+                                <td class="p-2 text-right whitespace-nowrap">207,630 원</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2">10일 점심·저녁 · 물회, 닭강정</td>
+                                <td class="p-2 text-right whitespace-nowrap">363,000 원</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2">11일 점심 · 송어회</td>
+                                <td class="p-2 text-right whitespace-nowrap">256,000 원</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2">11일 저녁 · 돼지갈비</td>
+                                <td class="p-2 text-right whitespace-nowrap">431,000 원</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2">더덕라떼</td>
+                                <td class="p-2 text-right whitespace-nowrap">44,000 원</td>
+                            </tr>
+                            <tr class="bg-sky-50/70">
+                                <td class="p-2"></td>
+                                <td class="p-2 font-bold">식대 소계</td>
+                                <td class="p-2 text-right whitespace-nowrap font-bold">1,301,630 원</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 font-bold whitespace-nowrap align-top" rowspan="2">🧾 기타</td>
+                                <td class="p-2">마트</td>
+                                <td class="p-2 text-right whitespace-nowrap">300,000 원</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2">골프 선결</td>
+                                <td class="p-2 text-right whitespace-nowrap">40,000 원</td>
+                            </tr>
+                            <tr class="bg-sky-50/70">
+                                <td class="p-2"></td>
+                                <td class="p-2 font-bold">기타 소계</td>
+                                <td class="p-2 text-right whitespace-nowrap font-bold">340,000 원</td>
+                            </tr>
+                            <tr class="bg-sky-100">
+                                <td class="p-2"></td>
+                                <td class="p-2 font-extrabold text-sky-950">정산 총합 (그린피 본액 제외)</td>
+                                <td class="p-2 text-right whitespace-nowrap font-extrabold text-sky-950">2,441,730 원</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                    <div class="p-4 rounded-xl bg-white border border-sky-100">
+                        <p class="text-sm font-bold text-gray-800 mb-2">가족별 합산 (익명 · 5팀 13명)</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                            <div class="p-2 rounded-lg bg-gray-50 border">최○○ 가족 (3명)<br><strong class="text-sm">570,040원</strong></div>
+                            <div class="p-2 rounded-lg bg-gray-50 border">김○○ 가족 (3명)<br><strong class="text-sm">655,260원</strong></div>
+                            <div class="p-2 rounded-lg bg-gray-50 border">송○○·정○○ 가족 (4명)<br><strong class="text-sm">525,360원</strong></div>
+                            <div class="p-2 rounded-lg bg-gray-50 border">한○○·최○○ (2명)<br><strong class="text-sm">458,510원</strong></div>
+                            <div class="p-2 rounded-lg bg-gray-50 border">김○○ (1명)<br><strong class="text-sm">232,560원</strong></div>
+                            <div class="p-2 rounded-lg bg-sky-50 border border-sky-200 font-bold">합계<br><strong class="text-sm">2,441,730원</strong></div>
+                        </div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-white border border-sky-100 flex flex-col items-center justify-center">
+                        <p class="text-sm font-bold text-gray-700 mb-1 text-center">정산 금액 구성 (숙박 · 식대 · 기타)</p>
+                        <div style="width:100%; max-width:320px;"><canvas id="settleChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- (3) 계획 그린피 -->
+            <h3 class="text-lg font-bold text-gray-900 mb-1">⛳ 계획 그린피 (원문 금액 기준 · 정산 총액과 별도)</h3>
+            <p class="text-sm text-gray-600 mb-4">* 원문 표기 그린피입니다. 위 정산 총합(2,441,730원)에는 그린피 본액이 제외되어 있습니다.</p>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <!-- 예산 테이블 -->
@@ -289,11 +485,6 @@
                                 <td class="p-3 text-right whitespace-nowrap font-bold text-emerald-600">155,000 원</td>
                                 <td class="p-3 text-xs text-gray-500">1인</td>
                             </tr>
-                            <tr>
-                                <td class="p-3 font-bold text-gray-700">🏨 숙박 · 🍽️ 식비 · 🚗 웰리힐리 카트비</td>
-                                <td class="p-3 text-right whitespace-nowrap text-gray-400">-</td>
-                                <td class="p-3 text-xs text-gray-500">원문에 금액 없음</td>
-                            </tr>
                             <tr class="bg-gray-50">
                                 <td class="p-3 font-extrabold text-gray-900 text-lg">💰 1인 그린피 합계 (3라운드)</td>
                                 <td class="p-3 text-right whitespace-nowrap font-extrabold text-blue-700 text-lg">455,000 원</td>
@@ -316,13 +507,119 @@
                 </div>
             </div>
         </section>
+      </div><!-- /#tab-budget -->
 
     </div>
 </div>
 
 <script>
+    // ===== 탭 전환 (일정표 / 지도 / 사용예산) =====
+    var _tabChartsReady = false;
+    function initExtraCharts() {
+        if (_tabChartsReady || typeof Chart === 'undefined') return;
+        _tabChartsReady = true;
+        var fmt = new Intl.NumberFormat('ko-KR');
+        try {
+            var pre = Chart.getChart ? Chart.getChart('budgetChart') : null;
+            if (pre) setTimeout(function () { pre.resize(); }, 30);
+        } catch (e) {}
+
+
+        var daily = document.getElementById('cardDailyChart');
+        if (daily) {
+            new Chart(daily.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['10/9 (금)', '10/10 (토)', '10/11 (일)'],
+                    datasets: [{
+                        label: '카드명세서 확인 결제액',
+                        data: [300000, 300000, 275000],
+                        backgroundColor: ['#10b981', '#34d399', '#0ea5e9'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { callbacks: { label: function (c) { return fmt.format(c.parsed.y) + '원'; } } }
+                    },
+                    scales: { y: { beginAtZero: true, ticks: { callback: function (v) { return fmt.format(v); } } } }
+                }
+            });
+        }
+
+        var cat = document.getElementById('cardChart');
+        if (cat) {
+            new Chart(cat.getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['골프(추정)', '기타(하이패스)'],
+                    datasets: [{ data: [775000, 100000], backgroundColor: ['#10b981', '#f59e0b'], borderWidth: 0, hoverOffset: 8 }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { family: "'Noto Sans KR', sans-serif" } } },
+                        tooltip: { callbacks: { label: function (c) { return c.label + ': ' + fmt.format(c.parsed) + '원'; } } }
+                    }
+                }
+            });
+        }
+
+        var settle = document.getElementById('settleChart');
+        if (settle) {
+            new Chart(settle.getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['숙박 (파인리즈리조트)', '식대', '기타 (마트·골프 선결)'],
+                    datasets: [{ data: [800100, 1301630, 340000], backgroundColor: ['#0ea5e9', '#f59e0b', '#8b5cf6'], borderWidth: 0, hoverOffset: 8 }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { family: "'Noto Sans KR', sans-serif" } } },
+                        tooltip: { callbacks: { label: function (c) { return c.label + ': ' + fmt.format(c.parsed) + '원'; } } }
+                    }
+                }
+            });
+        }
+    }
+
+    function showTab(name, anchor) {
+        var panels = document.querySelectorAll('.tab-panel');
+        for (var i = 0; i < panels.length; i++) {
+            panels[i].classList.toggle('hidden', panels[i].id !== 'tab-' + name);
+        }
+        var btns = document.querySelectorAll('.tab-btn');
+        for (var j = 0; j < btns.length; j++) {
+            btns[j].classList.toggle('active', btns[j].getAttribute('data-tab-btn') === name);
+        }
+        if (name === 'map' && window._gwMap) {
+            setTimeout(function () { window._gwMap.invalidateSize(); if (window._gwFitAll) window._gwFitAll(); }, 30);
+        }
+        if (name === 'budget') {
+            initExtraCharts();
+        }
+        if (anchor) {
+            var el = document.querySelector(anchor);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
+    window.showTab = showTab;
+
     // Chart.js 그린피 차트 렌더링
     document.addEventListener('DOMContentLoaded', function() {
+        // 첫 탭 활성화 표시 (주소 해시가 있으면 그 탭으로)
+        var h = location.hash;
+        showTab(h === '#map' ? 'map' : (h === '#budget' ? 'budget' : 'schedule'), (h === '#day1' || h === '#day2' || h === '#day3') ? h : undefined);
+        window.addEventListener('hashchange', function () {
+            var hh = location.hash;
+            if (hh === '#map' || hh === '#budget') showTab(hh.slice(1));
+            else if (hh === '#day1' || hh === '#day2' || hh === '#day3') showTab('schedule', hh);
+            else showTab('schedule');
+        });
+
         const ctx = document.getElementById('budgetChart').getContext('2d');
         const budgetChart = new Chart(ctx, {
             type: 'doughnut',
@@ -359,6 +656,7 @@
     // Leaflet.js 지도 렌더링
     document.addEventListener('DOMContentLoaded', function() {
         const map = L.map('leaflet-map').setView([37.86, 128.40], 9);
+        window._gwMap = map;
 
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
@@ -380,7 +678,7 @@
         const locations = [
             { name: "백촌막국수 (아야진) · 10/9 점심", lat: 38.2762784, lng: 128.5488016, emoji: "🍽️", desc: "도착 인원만 · 강원 고성군 토성면 동해대로 5264", naver: "https://naver.me/xRhEHwP6" },
             { name: "파인리즈CC · 10/9 파인-레이크 · 10/10 리즈-레이크", lat: 38.250431, lng: 128.5399365, emoji: "⛳", desc: "강원 고성군 토성면 잼버리동로 267 · 그린피 15만원 · 카트비 면제 · 노캐디" },
-            { name: "현대수리조트 · 10/9~10/10 숙소", lat: 38.1997668, lng: 128.5450398, emoji: "🏨", desc: "2실 (1실: 한, 최, 홍 / 2실: 정, 김, 애들 4인) · 강원 속초시 이목로 153" },
+            { name: "파인리즈리조트 · 10/9~10/11 숙소", lat: 38.2432166, lng: 128.5375811, emoji: "🏨", desc: "10/9~10/10 28평형 2실 (380,000원) · 10/10~10/11 54평형 1실 (400,000원) · 강원 고성군 토성면 잼버리동로 267" },
             { name: "가진이성업부부횟집 · 10/10 점심", lat: 38.3729405, lng: 128.508984, emoji: "🍽️", desc: "강원 고성군 죽왕면 가진길 30", naver: "https://naver.me/56RcrxfD" },
             { name: "운두령 · 10/11 점심 (골프 인원)", lat: 37.6958054, lng: 128.4628749, emoji: "🍽️", desc: "강원 평창군 용평면 운두령로 825", naver: "https://naver.me/xprARMr3" },
             { name: "평창부강아파트 · 10/11 (숙박 없이 애들만)", lat: 37.5881707, lng: 128.317513, emoji: "🏨", desc: "강원 평창군 봉평면 안흥동1길 25-8" },
@@ -402,6 +700,7 @@
             map.invalidateSize();
             map.fitBounds(bounds, { padding: [40, 40] });
         }
+        window._gwFitAll = fitAll;
         fitAll();
         window.addEventListener('load', fitAll);
         setTimeout(fitAll, 700);
