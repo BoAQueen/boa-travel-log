@@ -48,7 +48,7 @@
     }
 
     .wrap {
-      max-width: 1040px;
+      max-width: 1160px;
       margin: 0 auto;
     }
 
@@ -84,22 +84,29 @@
     }
 
     /* ---------- 여행 카드 ---------- */
-    .trip-board {
+    /* 맨 위: 다가오는 여행 (전체 너비) */
+    .upcoming-section { margin-bottom: 22px; }
+
+    /* 가운데: 달력(2/3) + 다녀온 여행(1/3) */
+    .main-grid {
       display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
       gap: 22px;
-      grid-template-columns: 1fr;
-      margin-bottom: 30px;
       align-items: start;
+      margin-bottom: 22px;
     }
 
-    @media (min-width: 768px) {
-      .trip-board {
-        grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-        gap: 24px;
+    .main-grid > .panel {
+      min-width: 0;
+      margin-bottom: 0;
+    }
+
+    @media (max-width: 900px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
       }
     }
-
-    .trip-col { min-width: 0; }
 
     .col-head {
       display: flex;
@@ -129,11 +136,6 @@
       flex: none;
     }
 
-    .trip-col-past .col-title::before {
-      background: var(--green);
-      box-shadow: 0 0 0 4px rgba(45, 212, 167, 0.14);
-    }
-
     .col-note {
       font-size: 11.5px;
       font-weight: 600;
@@ -141,12 +143,17 @@
       white-space: nowrap;
     }
 
-    .upcoming-list,
-    .past-list {
+    .upcoming-list { display: block; }
+
+    .card-foot {
       display: flex;
-      flex-direction: column;
-      gap: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 16px;
     }
+
+    .card-foot .chips { margin-bottom: 0; }
 
     .card {
       display: block;
@@ -323,6 +330,78 @@
     }
 
     .card:hover .arrow { transform: translateX(3px); }
+
+    /* ---------- 다녀온 여행 (오른쪽 1/3, 제목·기간·링크만) ---------- */
+    .past-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .past-card {
+      display: block;
+      position: relative;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), transparent), var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 16px 14px;
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .past-card::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--green), var(--amber));
+      opacity: 0.9;
+    }
+
+    .past-card:hover,
+    .past-card:focus-visible {
+      transform: translateY(-2px);
+      background: var(--card-hover);
+      border-color: rgba(45, 212, 167, 0.45);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+      outline: none;
+    }
+
+    .past-card:active { transform: translateY(0); }
+
+    .past-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      line-height: 1.35;
+      margin-bottom: 5px;
+      word-break: keep-all;
+    }
+
+    .past-date {
+      font-size: 13px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 10px;
+      word-break: keep-all;
+    }
+
+    .past-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #8ff2d8;
+      background: rgba(45, 212, 167, 0.14);
+      border: 1px solid rgba(45, 212, 167, 0.38);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .past-card:hover .arrow { transform: translateX(3px); }
 
     /* ---------- 공통 패널 ---------- */
     .panel {
@@ -1169,20 +1248,20 @@
       <p class="subtitle">다녀온 여행과 다가올 여행을 카드·달력·지도로 한눈에. 카드를 누르면 상세 일정으로 바로 이동해요.</p>
     </header>
 
-    <section class="trip-board" aria-label="여행 목록">
-      <div class="trip-col trip-col-upcoming">
-        <div class="col-head">
-          <h2 class="col-title">다가오는 여행</h2>
-          <span class="col-note">1개 일정</span>
-        </div>
-        <div class="upcoming-list">
-          <a class="card card-featured" href="./kumamoto-2027/" target="_blank" rel="noopener">
-            <div class="card-top">
-              <span class="badge badge-plan">10박 11일</span>
-              <span class="dday" id="dday-kumamoto">2027.02.19 출발</span>
-            </div>
-            <h3 class="card-title">🌋 2027 구마모토 · 아소 골프여행</h3>
-            <p class="card-date">2027년 2월 19일(금) ~ 3월 1일(월)</p>
+    <section class="upcoming-section" aria-label="다가오는 여행">
+      <div class="col-head">
+        <h2 class="col-title">다가오는 여행</h2>
+        <span class="col-note">1개 일정</span>
+      </div>
+      <div class="upcoming-list">
+        <a class="card card-featured" href="./kumamoto-2027/" target="_blank" rel="noopener">
+          <div class="card-top">
+            <span class="badge badge-plan">10박 11일</span>
+            <span class="dday" id="dday-kumamoto">2027.02.19 출발</span>
+          </div>
+          <h3 class="card-title">🌋 2027 구마모토 · 아소 골프여행</h3>
+          <p class="card-date">2027년 2월 19일(금) ~ 3월 1일(월)</p>
+          <div class="card-foot">
             <div class="chips">
               <span class="chip">12 라운드</span>
               <span class="chip">골프장 지도</span>
@@ -1190,48 +1269,12 @@
               <span class="chip">엑셀 · PDF 다운</span>
             </div>
             <span class="cta">일정 열기 <span class="arrow">→</span></span>
-          </a>
-        </div>
-      </div>
-
-      <div class="trip-col trip-col-past">
-        <div class="col-head">
-          <h2 class="col-title">다녀온 여행</h2>
-          <span class="col-note">2개 일정</span>
-        </div>
-        <div class="past-list">
-          <a class="card card-done card-compact" href="./gangwon-2026-10/" target="_blank" rel="noopener">
-            <div class="card-top">
-              <span class="badge badge-done">2박 3일</span>
-              <span class="dday">2026.10.09 ~ 10.11</span>
-            </div>
-            <h3 class="card-title">🇰🇷 2026 강원 고성·평창 골프여행</h3>
-            <p class="card-date">2026년 10월 9일(금) ~ 11일(일) · 한글날 연휴 · 3라운드</p>
-            <div class="chips">
-              <span class="chip">3 라운드</span>
-              <span class="chip">전체 여정 지도</span>
-              <span class="chip">엑셀 · PDF 다운</span>
-            </div>
-            <span class="cta">일정 열기 <span class="arrow">→</span></span>
-          </a>
-          <a class="card card-done card-compact" href="./sapporo-2026/" target="_blank" rel="noopener">
-            <div class="card-top">
-              <span class="badge badge-done">9박 10일</span>
-              <span class="dday">2026.05.28 ~ 06.06</span>
-            </div>
-            <h3 class="card-title">🌲 2026 북해도 (삿포로) 골프여행</h3>
-            <p class="card-date">2026년 5월 28일(목) ~ 6월 6일(토) · 8인 단체</p>
-            <div class="chips">
-              <span class="chip">9 라운드</span>
-              <span class="chip">전체 여정 지도</span>
-              <span class="chip">엑셀 · PDF 다운</span>
-            </div>
-            <span class="cta">일정 열기 <span class="arrow">→</span></span>
-          </a>
-        </div>
+          </div>
+        </a>
       </div>
     </section>
 
+    <div class="main-grid">
     <section class="panel" id="calendar" aria-label="여행 달력">
       <div class="panel-head">
         <h2>📅 여행 달력</h2>
@@ -1272,6 +1315,26 @@
         <div class="detail-empty">날짜를 누르면 그날의 여행·골프 일정이 여기에 표시돼요.</div>
       </div>
     </section>
+
+      <aside class="panel past-panel" aria-label="다녀온 여행">
+        <div class="panel-head">
+          <h2>🧳 다녀온 여행</h2>
+          <span class="panel-sub">2개 일정</span>
+        </div>
+        <div class="past-list">
+          <a class="past-card" href="./gangwon-2026-10/" target="_blank" rel="noopener">
+            <h3 class="past-title">2026 강원 고성·평창 골프여행</h3>
+            <p class="past-date">2026.10.09 ~ 10.11 (2박 3일)</p>
+            <span class="past-link">일정 보기 <span class="arrow">→</span></span>
+          </a>
+          <a class="past-card" href="./sapporo-2026/" target="_blank" rel="noopener">
+            <h3 class="past-title">2026 북해도·삿포로 골프여행</h3>
+            <p class="past-date">2026.05.28 ~ 06.06 (9박 10일)</p>
+            <span class="past-link">일정 보기 <span class="arrow">→</span></span>
+          </a>
+        </div>
+      </aside>
+    </div>
 
     <section class="panel" id="map-section" aria-label="여행 지도">
       <div class="panel-head">
