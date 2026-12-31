@@ -339,7 +339,10 @@
     }
 
     .past-card {
-      display: block;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
       position: relative;
       overflow: hidden;
       text-decoration: none;
@@ -347,7 +350,7 @@
       background: linear-gradient(180deg, rgba(255,255,255,0.03), transparent), var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 16px 16px 14px;
+      padding: 16px 14px 14px;
       transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
     }
 
@@ -371,12 +374,19 @@
 
     .past-card:active { transform: translateY(0); }
 
+    /* 왼쪽 2줄: 제목(1줄) + 날짜·기간(2줄) */
+    .past-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
     .past-title {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
-      letter-spacing: -0.015em;
+      letter-spacing: -0.02em;
       line-height: 1.35;
-      margin-bottom: 5px;
       word-break: keep-all;
     }
 
@@ -384,20 +394,23 @@
       font-size: 13px;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
-      margin-bottom: 10px;
+      line-height: 1.4;
       word-break: keep-all;
     }
 
+    /* 오른쪽 끝: 일정 보기 → */
     .past-link {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      font-size: 12.5px;
+      gap: 4px;
+      flex-shrink: 0;
+      white-space: nowrap;
+      font-size: 12px;
       font-weight: 700;
       color: #8ff2d8;
       background: rgba(45, 212, 167, 0.14);
       border: 1px solid rgba(45, 212, 167, 0.38);
-      padding: 5px 10px;
+      padding: 4px 9px;
       border-radius: 999px;
     }
 
@@ -1304,7 +1317,7 @@
       <div class="cal-grid" id="calGrid" role="grid" aria-label="월별 달력"></div>
 
       <div class="cal-legend">
-        <span><i class="swatch swatch-done"></i> 다녀온 여행 · 2026 강원 · 북해도</span>
+        <span><i class="swatch swatch-done"></i> 다녀온 여행 · 2026 강원고성 · 북해도</span>
         <span><i class="swatch swatch-plan"></i> 예정 여행 · 2027 구마모토</span>
         <span><i class="swatch swatch-today"></i> 오늘</span>
         <span><i class="swatch swatch-holiday"></i> 공휴일</span>
@@ -1323,13 +1336,17 @@
         </div>
         <div class="past-list">
           <a class="past-card" href="./gangwon-2026-10/" target="_blank" rel="noopener">
-            <h3 class="past-title">2026 강원 고성·평창 골프여행</h3>
-            <p class="past-date">2026.10.09 ~ 10.11 (2박 3일)</p>
+            <div class="past-info">
+              <h3 class="past-title">2026 강원 고성·평창 골프여행</h3>
+              <p class="past-date">2026.10.09 ~ 10.11 (2박 3일)</p>
+            </div>
             <span class="past-link">일정 보기 <span class="arrow">→</span></span>
           </a>
           <a class="past-card" href="./sapporo-2026/" target="_blank" rel="noopener">
-            <h3 class="past-title">2026 북해도·삿포로 골프여행</h3>
-            <p class="past-date">2026.05.28 ~ 06.06 (9박 10일)</p>
+            <div class="past-info">
+              <h3 class="past-title">2026 북해도·삿포로 골프여행</h3>
+              <p class="past-date">2026.05.28 ~ 06.06 (9박 10일)</p>
+            </div>
             <span class="past-link">일정 보기 <span class="arrow">→</span></span>
           </a>
         </div>
@@ -1345,7 +1362,7 @@
       <div class="map-chips" id="mapChips">
         <button type="button" class="pill active" data-filter="all">전체</button>
         <button type="button" class="pill pill-plan" data-filter="kumamoto">2027 구마모토</button>
-        <button type="button" class="pill pill-done" data-filter="gangwon">2026 강원</button>
+        <button type="button" class="pill pill-done" data-filter="gangwon">2026 강원고성</button>
         <button type="button" class="pill pill-done" data-filter="sapporo">2026 북해도</button>
       </div>
 
@@ -1367,7 +1384,7 @@
         </div>
         <div class="keys">
           <span class="key"><i class="dot dot-plan"></i> 갈 곳 · 2027 구마모토</span>
-          <span class="key"><i class="dot dot-done"></i> 다녀온 곳 · 2026 강원 · 북해도</span>
+          <span class="key"><i class="dot dot-done"></i> 다녀온 곳 · 2026 강원고성 · 북해도</span>
         </div>
         <span class="map-note">지도 타일: Google Maps 한국어 · 로드 실패 시 OpenStreetMap 자동 전환</span>
       </div>
