@@ -536,9 +536,10 @@
     /* 날짜 숫자(위쪽 좌측) + 공휴일 이름(숫자 바로 오른쪽 인라인) */
     .cal-day .day-head {
       display: flex;
+      flex-wrap: wrap;
       align-items: baseline;
       justify-content: flex-start;
-      gap: 2px;
+      gap: 1px 2px;
       width: 100%;
       min-width: 0;
       line-height: 1;
@@ -905,14 +906,14 @@
       .cal-grid { gap: 3px; }
       .cal-cell { min-height: 54px; }
       .cal-day {
-        padding: 5px 1px 3px;
+        padding: 5px 0 3px;
         gap: 2px;
         border-radius: 10px;
       }
       .month-badge { font-size: 11.5px; padding: 4px 10px; }
       .cal-day .day-num { font-size: 12.5px; }
-      .cal-day .day-head { gap: 1px; }
-      .cal-day .day-hol { font-size: clamp(6.1px, 1.75vw, 9.5px); letter-spacing: -0.05em; }
+      .cal-day .day-head { column-gap: 1px; }
+      .cal-day .day-hol { font-size: clamp(5.9px, 1.7vw, 9.5px); letter-spacing: -0.055em; }
       .cal-day .day-item { font-size: clamp(6.8px, 2.1vw, 9.5px); gap: 0.5px; }
       .cal-day .day-items { gap: 1.5px; }
       .cal-day .day-item.is-long { font-size: clamp(6.2px, 1.9vw, 8.5px); }
