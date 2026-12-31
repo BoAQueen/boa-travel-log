@@ -14,6 +14,7 @@
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700&display=swap');
         body { font-family: 'Noto Sans KR', sans-serif; background-color: #f8fafc; }
+        h1 { word-break: keep-all; }
         .golf-card { border-left: 6px solid #10b981; }
         .travel-card { border-left: 6px solid #3b82f6; }
         .flight-card { border-left: 6px solid #6366f1; }
@@ -257,7 +258,7 @@
         </section>
 
         <!-- Budget Section -->
-        <section id="budget" class="mt-12 bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+        <section id="budget" class="mt-12 bg-white p-4 md:p-6 rounded-2xl shadow-sm border border-gray-200">
             <h2 class="text-2xl font-bold mb-4 flex items-center gap-2"><span class="text-3xl">💰</span> 예산 정리 (그린피 · 원문 금액만)</h2>
             <p class="text-sm text-gray-600 mb-6">* 원문에 금액이 적힌 항목은 <strong class="text-blue-600 font-bold">그린피</strong>뿐입니다. 숙박비·식비·웰리힐리 카트비는 원문에 금액이 없어 비워 두었습니다.</p>
 
@@ -275,32 +276,32 @@
                         <tbody class="divide-y divide-gray-100">
                             <tr>
                                 <td class="p-3 font-bold text-gray-700">⛳ 파인리즈CC 파인-레이크 (10/9)</td>
-                                <td class="p-3 text-right font-bold text-emerald-600">150,000 원</td>
+                                <td class="p-3 text-right whitespace-nowrap font-bold text-emerald-600">150,000 원</td>
                                 <td class="p-3 text-xs text-gray-500">1인 · 카트비 면제 · 노캐디</td>
                             </tr>
                             <tr>
                                 <td class="p-3 font-bold text-gray-700">⛳ 파인리즈CC 리즈-레이크 (10/10)</td>
-                                <td class="p-3 text-right font-bold text-emerald-600">150,000 원</td>
+                                <td class="p-3 text-right whitespace-nowrap font-bold text-emerald-600">150,000 원</td>
                                 <td class="p-3 text-xs text-gray-500">1인 · 카트비 면제 · 노캐디</td>
                             </tr>
                             <tr>
                                 <td class="p-3 font-bold text-gray-700">⛳ 웰리힐리CC 북코스 (10/11)</td>
-                                <td class="p-3 text-right font-bold text-emerald-600">155,000 원</td>
+                                <td class="p-3 text-right whitespace-nowrap font-bold text-emerald-600">155,000 원</td>
                                 <td class="p-3 text-xs text-gray-500">1인</td>
                             </tr>
                             <tr>
                                 <td class="p-3 font-bold text-gray-700">🏨 숙박 · 🍽️ 식비 · 🚗 웰리힐리 카트비</td>
-                                <td class="p-3 text-right text-gray-400">-</td>
+                                <td class="p-3 text-right whitespace-nowrap text-gray-400">-</td>
                                 <td class="p-3 text-xs text-gray-500">원문에 금액 없음</td>
                             </tr>
                             <tr class="bg-gray-50">
                                 <td class="p-3 font-extrabold text-gray-900 text-lg">💰 1인 그린피 합계 (3라운드)</td>
-                                <td class="p-3 text-right font-extrabold text-blue-700 text-lg">455,000 원</td>
+                                <td class="p-3 text-right whitespace-nowrap font-extrabold text-blue-700 text-lg">455,000 원</td>
                                 <td class="p-3 text-xs text-gray-500">15만 + 15만 + 15.5만</td>
                             </tr>
                             <tr>
                                 <td class="p-3 font-bold text-gray-700">👥 8인 일괄 계산 참고</td>
-                                <td class="p-3 text-right font-bold text-gray-800">3,640,000 원</td>
+                                <td class="p-3 text-right whitespace-nowrap font-bold text-gray-800">3,640,000 원</td>
                                 <td class="p-3 text-xs text-gray-500">455,000원 × 8인</td>
                             </tr>
                         </tbody>
