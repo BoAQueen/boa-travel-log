@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 강원 고성·평창 골프여행</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- 인터랙티브 지도를 위한 Leaflet CSS & JS 추가 -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700&display=swap');
+        body { font-family: 'Noto Sans KR', sans-serif; background-color: #f8fafc; }
+        .golf-card { border-left: 6px solid #10b981; }
+        .travel-card { border-left: 6px solid #3b82f6; }
+        .flight-card { border-left: 6px solid #6366f1; }
+        .map-container { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 1rem; }
+        .map-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+        ::-webkit-scrollbar { height: 6px; width: 6px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .review-box { margin-top: 6px; padding: 8px 10px; background-color: #f8fafc; border-left: 3px solid #fbbf24; border-radius: 4px; font-size: 0.75rem; color: #475569; line-height: 1.5; }
+
+        /* 지도 커스텀 아이콘 스타일 */
+        .custom-emoji-icon { background: none; border: none; text-align: center; line-height: 1; outline: none; }
+
+        /* 표 최소 가로사이즈 1.5배 확대 */
+        .schedule-table { min-width: 975px !important; }
+
+        /* 상단 네비게이션 고정 시 스크롤 위치 보정 */
+        section { scroll-margin-top: 5.5rem; }
+
+        /* PDF 인쇄용 최적화 스타일 */
+        @media print {
+            body { background-color: white !important; }
+            .bg-slate-50 { background-color: white !important; }
+            .max-w-[1536px] { box-shadow: none !important; border: none !important; max-width: 100% !important; margin: 0 !important; }
+            .sticky { position: static !important; }
+            .sticky a, .sticky button { display: none !important; }
+            .schedule-table { min-width: 100% !important; }
+            .overflow-x-auto { overflow: visible !important; }
+            section { page-break-inside: avoid; margin-bottom: 20px; }
+        }
+    </style>
+</head>
+<body class="p-2 md:p-6 bg-slate-50">
+
+<div class="max-w-[1536px] mx-auto bg-white shadow-xl rounded-3xl border border-gray-100 relative">
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-green-700 to-emerald-500 p-8 text-white text-center rounded-t-3xl">
+        <div class="flex justify-start mb-4">
+            <a href="../" aria-label="BoA의 여행기록 메인으로 돌아가기" class="home-link inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/20 hover:bg-white/30 border border-white/35 text-white text-sm font-bold shadow-sm backdrop-blur-sm transition-all print:hidden">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
+                <span>BoA의 여행기록</span>
+            </a>
+        </div>
+        <h1 class="text-3xl md:text-4xl font-extrabold mb-2 text-white">⛳ 2026 강원 고성·평창 골프여행</h1>
+        <p class="text-emerald-50 text-lg">2026.10.09 (금) - 2026.10.11 (일) (2박 3일 · 3라운드 · 한글날 연휴)</p>
+        <p class="text-xs mt-2 opacity-85">🏨 숙소: 현대수리조트 2실 (10/9·10/10) · 10/11 평창부강아파트 (숙박 없이 애들만)</p>
+        <p class="text-xs mt-1 opacity-80">⛳ 파인리즈CC 파인-레이크 · 리츠-레이크 (2회) / 웰리힐리CC 북코스 (1회) · 카트배정 4vs4 · 2vs2vs2vs2</p>
+    </div>
+
+    <!-- Sticky Navigation -->
+    <div class="sticky top-0 bg-white/90 backdrop-blur-md p-3 flex flex-nowrap gap-2 border-b overflow-x-auto scrollbar-hide z-50 shadow-sm">
+        <a href="#day1" class="shrink-0 px-4 py-2 rounded-xl border border-gray-200 bg-gray-50 hover:bg-green-600 hover:text-white hover:border-green-600 text-sm font-semibold transition-all text-gray-700">10/9 (금)</a>
+        <a href="#day2" class="shrink-0 px-4 py-2 rounded-xl border border-gray-200 bg-gray-50 hover:bg-green-600 hover:text-white hover:border-green-600 text-sm font-semibold transition-all text-gray-700">10/10 (토)</a>
+        <a href="#day3" class="shrink-0 px-4 py-2 rounded-xl border border-gray-200 bg-gray-50 hover:bg-green-600 hover:text-white hover:border-green-600 text-sm font-semibold transition-all text-gray-700">10/11 (일)</a>
+        <a href="#map" class="shrink-0 px-5 py-2 rounded-xl border bg-blue-100 text-blue-800 font-bold hover:bg-blue-600 hover:text-white transition-all ml-auto">🗺️ 전체 지도</a>
+        <a href="#budget" class="shrink-0 px-5 py-2 rounded-xl border bg-yellow-100 text-yellow-900 font-bold hover:bg-yellow-500 hover:text-white transition-all">💰 예산</a>
+        <button onclick="downloadExcel()" class="shrink-0 px-5 py-2 rounded-xl border bg-emerald-100 text-emerald-900 font-bold hover:bg-emerald-600 hover:text-white transition-all shadow-sm flex items-center gap-1">📊 엑셀다운</button>
+        <button onclick="window.print()" class="shrink-0 px-5 py-2 rounded-xl border bg-gray-800 text-white font-bold hover:bg-gray-600 transition-all shadow-sm flex items-center gap-1">🖨️ PDF다운</button>
+    </div>
+
+    <!-- Contents List -->
+    <div class="p-4 md:p-8 space-y-12 bg-white rounded-b-3xl">
+
+        <!-- 한눈에 요약 -->
+        <div class="bg-sky-50 rounded-xl p-4 border border-sky-100">
+            <p class="font-bold text-sky-800 mb-1">📌 한눈에 요약</p>
+            <p class="text-xs text-sky-700 leading-relaxed">
+                • <strong>일정:</strong> 10/9(금·한글날) 고성 도착 · 10/10(토) 고성 · 10/11(일) 아침 강릉 도착 → 속사 → 평창<br>
+                • <strong>골프 3라운드:</strong> 10/9 파인리즈CC 파인-레이크 (16:57 / 17:04) · 10/10 파인리즈CC 리츠-레이크 (16:50 / 16:57) · 10/11 웰리힐리CC 북코스 (13:26 / 13:34)<br>
+                • <strong>그린피 (1인):</strong> 15만원 + 15만원 + 15.5만원 = <strong>45.5만원</strong> (파인리즈 2회 카트비 면제 · 노캐디)<br>
+                • <strong>숙소:</strong> 현대수리조트 2실 — 1실: 한, 최, 홍 / 2실: 정, 김, 애들 4인 · 10/11 평창부강아파트는 숙박 없이 애들만
+            </p>
+        </div>
+
+        <!-- Day 1 -->
+        <section id="day1">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-bold">도착일 · 라운딩 1</span>
+                <h2 class="text-2xl font-bold">10월 9일 (금) · 한글날</h2>
+            </div>
+
+            <div class="overflow-x-auto shadow-sm rounded-xl border border-gray-200">
+                <table class="schedule-table w-full text-left bg-white">
+                    <thead class="bg-gray-100 text-gray-700">
+                        <tr><th class="p-3 w-1/6 whitespace-nowrap">시간</th><th class="p-3 w-2/6">일정 &amp; 요약</th><th class="p-3 w-1/6 whitespace-nowrap">금액</th><th class="p-3 w-2/6 text-center whitespace-nowrap">비고 (지도)</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 text-sm">
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">도착</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-xs font-bold mb-1">이동</span><br>
+                                <span class="font-bold text-blue-800">고성 도착</span>
+                            </td>
+                            <td class="p-3 text-gray-400">-</td>
+                            <td class="p-3 text-center text-gray-400">-</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">점심</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded text-xs font-bold mb-1">점심식사</span><br>
+                                <span class="font-bold">백촌막국수 (아야진)</span>
+                                <div class="review-box"><strong>📍 주소:</strong> 강원 고성군 토성면 동해대로 5264<br><strong>👥 인원:</strong> 도착 인원만</div>
+                            </td>
+                            <td class="p-3 text-gray-400">-</td>
+                            <td class="p-3 text-center whitespace-nowrap"><a href="https://naver.me/xRhEHwP6" target="_blank" rel="noopener" class="text-green-600 hover:underline">🗺️ 네이버 지도</a><br><a href="https://place.map.kakao.com/7886148" target="_blank" rel="noopener" class="text-blue-500 hover:underline">🗺️ 카카오맵</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">16:57 / 17:04</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded text-xs font-bold mb-1">골프</span><br>
+                                <span class="font-bold">파인리즈CC 파인-레이크 코스</span>
+                                <div class="review-box"><strong>⛳ 카트배정:</strong> 강약 중중 (4vs4 리벤지)<br><strong>🏷️ 조건:</strong> 카트비 면제 · 노캐디<br><span class="text-gray-400">원문 표기: 파인리츠</span></div>
+                            </td>
+                            <td class="p-3 font-bold text-emerald-700">150,000원<br><span class="text-[10px] text-gray-500 font-normal">카트비 면제 · 노캐디</span></td>
+                            <td class="p-3 text-center whitespace-nowrap"><a href="https://maps.google.com/?cid=7033576561736358394" target="_blank" rel="noopener" class="text-emerald-600 hover:underline">🗺️ 구글 지도</a><br><a href="https://place.map.kakao.com/24050819" target="_blank" rel="noopener" class="text-blue-500 hover:underline">🗺️ 카카오맵</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">-</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-orange-100 text-orange-700 px-2 py-0.5 rounded text-xs font-bold mb-1">숙박</span><br>
+                                <span class="font-bold">현대수리조트 2실</span>
+                                <div class="review-box"><strong>🛏️ 객실:</strong> 1실: 한, 최, 홍 / 2실: 정, 김, 애들 4인<br><strong>📍 주소:</strong> 강원특별자치도 속초시 이목로 153</div>
+                            </td>
+                            <td class="p-3 text-gray-400">-</td>
+                            <td class="p-3 text-center whitespace-nowrap"><a href="https://maps.google.com/?cid=11415138841950078428" target="_blank" rel="noopener" class="text-emerald-600 hover:underline">🗺️ 구글 지도</a><br><a href="https://place.map.kakao.com/17101514" target="_blank" rel="noopener" class="text-blue-500 hover:underline">🗺️ 카카오맵</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Day 2 -->
+        <section id="day2">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-bold">라운딩 2</span>
+                <h2 class="text-2xl font-bold">10월 10일 (토)</h2>
+            </div>
+
+            <div class="overflow-x-auto shadow-sm rounded-xl border border-gray-200">
+                <table class="schedule-table w-full text-left bg-white">
+                    <thead class="bg-gray-100 text-gray-700">
+                        <tr><th class="p-3 w-1/6 whitespace-nowrap">시간</th><th class="p-3 w-2/6">일정 &amp; 요약</th><th class="p-3 w-1/6 whitespace-nowrap">금액</th><th class="p-3 w-2/6 text-center whitespace-nowrap">비고 (지도)</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 text-sm">
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">점심</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded text-xs font-bold mb-1">점심식사</span><br>
+                                <span class="font-bold">가진이성업부부횟집</span>
+                                <div class="review-box"><strong>📍 주소:</strong> 강원특별자치도 고성군 죽왕면 가진길 30</div>
+                            </td>
+                            <td class="p-3 text-gray-400">-</td>
+                            <td class="p-3 text-center whitespace-nowrap"><a href="https://naver.me/56RcrxfD" target="_blank" rel="noopener" class="text-green-600 hover:underline">🗺️ 네이버 지도</a><br><a href="https://place.map.kakao.com/236570280" target="_blank" rel="noopener" class="text-blue-500 hover:underline">🗺️ 카카오맵</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">16:50 / 16:57</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded text-xs font-bold mb-1">골프</span><br>
+                                <span class="font-bold">파인리즈CC 리즈-레이크 코스</span>
+                                <div class="review-box"><strong>⛳ 카트배정:</strong> 미정<br><strong>🏷️ 조건:</strong> 카트비 면제 · 노캐디<br><span class="text-gray-400">원문 표기: 파인리츠 리츠-레이크</span></div>
+                            </td>
+                            <td class="p-3 font-bold text-emerald-700">150,000원<br><span class="text-[10px] text-gray-500 font-normal">카트비 면제 · 노캐디</span></td>
+                            <td class="p-3 text-center whitespace-nowrap"><a href="https://maps.google.com/?cid=7033576561736358394" target="_blank" rel="noopener" class="text-emerald-600 hover:underline">🗺️ 구글 지도</a><br><a href="https://place.map.kakao.com/24050819" target="_blank" rel="noopener" class="text-blue-500 hover:underline">🗺️ 카카오맵</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">-</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-orange-100 text-orange-700 px-2 py-0.5 rounded text-xs font-bold mb-1">숙박</span><br>
+                                <span class="font-bold">현대수리조트 2실</span>
+                                <div class="review-box"><strong>🛏️ 객실:</strong> 1실: 한, 최, 홍 / 2실: 정, 김, 애들 4인<br><strong>📍 주소:</strong> 강원특별자치도 속초시 이목로 153</div>
+                            </td>
+                            <td class="p-3 text-gray-400">-</td>
+                            <td class="p-3 text-center whitespace-nowrap"><a href="https://maps.google.com/?cid=11415138841950078428" target="_blank" rel="noopener" class="text-emerald-600 hover:underline">🗺️ 구글 지도</a><br><a href="https://place.map.kakao.com/17101514" target="_blank" rel="noopener" class="text-blue-500 hover:underline">🗺️ 카카오맵</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Day 3 -->
+        <section id="day3">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm font-bold">라운딩 3 · 이동일</span>
+                <h2 class="text-2xl font-bold">10월 11일 (일)</h2>
+            </div>
+
+            <div class="overflow-x-auto shadow-sm rounded-xl border border-gray-200">
+                <table class="schedule-table w-full text-left bg-white">
+                    <thead class="bg-gray-100 text-gray-700">
+                        <tr><th class="p-3 w-1/6 whitespace-nowrap">시간</th><th class="p-3 w-2/6">일정 &amp; 요약</th><th class="p-3 w-1/6 whitespace-nowrap">금액</th><th class="p-3 w-2/6 text-center whitespace-nowrap">비고 (지도)</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 text-sm">
+                        <tr class="hover:bg-gray-50 transition bg-blue-50/40">
+                            <td class="p-3 font-bold text-blue-800">아침</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-xs font-bold mb-1">이동</span><br>
+                                <span class="font-bold">강릉 도착 → 속사 → 평창</span>
+                                <div class="review-box"><strong>👨‍👩‍👧‍👦 애들:</strong> 강릉에서 놀거나 평창으로 (평창부강아파트 · 숙박 없이 애들만)<br><strong>⛳ 골프 인원:</strong> 바로 속사 점심 → 웰리힐리CC</div>
+                            </td>
+                            <td class="p-3 text-gray-400">-</td>
+                            <td class="p-3 text-center whitespace-nowrap"><a href="https://maps.google.com/?cid=3582876629604039266" target="_blank" rel="noopener" class="text-emerald-600 hover:underline">🗺️ 평창부강아파트</a><br><a href="https://place.map.kakao.com/1810585075" target="_blank" rel="noopener" class="text-blue-500 hover:underline">🗺️ 카카오맵</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">점심</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded text-xs font-bold mb-1">점심식사</span><br>
+                                <span class="font-bold">운두령 (속사)</span>
+                                <div class="review-box"><strong>📍 주소:</strong> 강원특별자치도 평창군 용평면 운두령로 825<br><strong>👥 인원:</strong> 골프 인원</div>
+                            </td>
+                            <td class="p-3 text-gray-400">-</td>
+                            <td class="p-3 text-center whitespace-nowrap"><a href="https://naver.me/xprARMr3" target="_blank" rel="noopener" class="text-green-600 hover:underline">🗺️ 네이버 지도</a><br><a href="https://place.map.kakao.com/8027979" target="_blank" rel="noopener" class="text-blue-500 hover:underline">🗺️ 카카오맵</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">13:26 / 13:34</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded text-xs font-bold mb-1">골프</span><br>
+                                <span class="font-bold">웰리힐리CC 북코스</span>
+                                <div class="review-box"><strong>⛳ 카트배정:</strong> 가평 카트 동일 (2vs2vs2vs2)</div>
+                            </td>
+                            <td class="p-3 font-bold text-emerald-700">155,000원</td>
+                            <td class="p-3 text-center whitespace-nowrap"><a href="https://maps.google.com/?cid=4261295267718278352" target="_blank" rel="noopener" class="text-emerald-600 hover:underline">🗺️ 구글 지도</a><br><a href="https://place.map.kakao.com/14979830" target="_blank" rel="noopener" class="text-blue-500 hover:underline">🗺️ 카카오맵</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3 font-semibold text-gray-600">-</td>
+                            <td class="p-3">
+                                <span class="inline-block bg-orange-100 text-orange-700 px-2 py-0.5 rounded text-xs font-bold mb-1">숙소 (애들만)</span><br>
+                                <span class="font-bold">평창부강아파트 (숙박 없이 애들만)</span>
+                                <div class="review-box"><strong>📍 주소:</strong> 강원특별자치도 평창군 봉평면 안흥동1길 25-8</div>
+                            </td>
+                            <td class="p-3 text-gray-400">-</td>
+                            <td class="p-3 text-center whitespace-nowrap"><a href="https://maps.google.com/?cid=3582876629604039266" target="_blank" rel="noopener" class="text-emerald-600 hover:underline">🗺️ 구글 지도</a><br><a href="https://place.map.kakao.com/1810585075" target="_blank" rel="noopener" class="text-blue-500 hover:underline">🗺️ 카카오맵</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Map Section -->
+        <section id="map" class="mt-12 bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+            <h2 class="text-2xl font-bold mb-4 flex items-center gap-2"><span class="text-3xl">🗺️</span> 전체 여정 지도</h2>
+            <div id="leaflet-map" class="w-full h-[500px] rounded-xl z-0"></div>
+        </section>
+
+        <!-- Budget Section -->
+        <section id="budget" class="mt-12 bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+            <h2 class="text-2xl font-bold mb-4 flex items-center gap-2"><span class="text-3xl">💰</span> 예산 정리 (그린피 · 원문 금액만)</h2>
+            <p class="text-sm text-gray-600 mb-6">* 원문에 금액이 적힌 항목은 <strong class="text-blue-600 font-bold">그린피</strong>뿐입니다. 숙박비·식비·웰리힐리 카트비는 원문에 금액이 없어 비워 두었습니다.</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- 예산 테이블 -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm border-collapse">
+                        <thead>
+                            <tr class="bg-gray-100 text-gray-700">
+                                <th class="p-3 border-b">항목</th>
+                                <th class="p-3 border-b text-right">금액</th>
+                                <th class="p-3 border-b">비고</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            <tr>
+                                <td class="p-3 font-bold text-gray-700">⛳ 파인리즈CC 파인-레이크 (10/9)</td>
+                                <td class="p-3 text-right font-bold text-emerald-600">150,000 원</td>
+                                <td class="p-3 text-xs text-gray-500">1인 · 카트비 면제 · 노캐디</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-bold text-gray-700">⛳ 파인리즈CC 리즈-레이크 (10/10)</td>
+                                <td class="p-3 text-right font-bold text-emerald-600">150,000 원</td>
+                                <td class="p-3 text-xs text-gray-500">1인 · 카트비 면제 · 노캐디</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-bold text-gray-700">⛳ 웰리힐리CC 북코스 (10/11)</td>
+                                <td class="p-3 text-right font-bold text-emerald-600">155,000 원</td>
+                                <td class="p-3 text-xs text-gray-500">1인</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-bold text-gray-700">🏨 숙박 · 🍽️ 식비 · 🚗 웰리힐리 카트비</td>
+                                <td class="p-3 text-right text-gray-400">-</td>
+                                <td class="p-3 text-xs text-gray-500">원문에 금액 없음</td>
+                            </tr>
+                            <tr class="bg-gray-50">
+                                <td class="p-3 font-extrabold text-gray-900 text-lg">💰 1인 그린피 합계 (3라운드)</td>
+                                <td class="p-3 text-right font-extrabold text-blue-700 text-lg">455,000 원</td>
+                                <td class="p-3 text-xs text-gray-500">15만 + 15만 + 15.5만</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-bold text-gray-700">👥 8인 일괄 계산 참고</td>
+                                <td class="p-3 text-right font-bold text-gray-800">3,640,000 원</td>
+                                <td class="p-3 text-xs text-gray-500">455,000원 × 8인</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 차트 캔버스 -->
+                <div class="flex items-center justify-center p-4">
+                    <div style="width: 100%; max-width: 350px;">
+                        <canvas id="budgetChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+</div>
+
+<script>
+    // Chart.js 그린피 차트 렌더링
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('budgetChart').getContext('2d');
+        const budgetChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['파인리즈 파인-레이크 (10/9)', '파인리즈 리즈-레이크 (10/10)', '웰리힐리 북코스 (10/11)'],
+                datasets: [{
+                    data: [150000, 150000, 155000],
+                    backgroundColor: ['#10b981', '#34d399', '#0ea5e9'],
+                    borderWidth: 0,
+                    hoverOffset: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom', labels: { font: { family: "'Noto Sans KR', sans-serif" } } },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.label || '';
+                                if (label) label += ': ';
+                                if (context.parsed !== null) {
+                                    label += new Intl.NumberFormat('ko-KR', { style: 'currency', currency: 'KRW' }).format(context.parsed);
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    });
+
+    // Leaflet.js 지도 렌더링
+    document.addEventListener('DOMContentLoaded', function() {
+        const map = L.map('leaflet-map').setView([37.86, 128.40], 9);
+
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+            subdomains: 'abcd',
+            maxZoom: 19
+        }).addTo(map);
+
+        // 커스텀 이모지 아이콘 생성 함수
+        const createEmojiIcon = (emoji) => {
+            return L.divIcon({
+                html: `<div style="font-size: 24px; background: white; border-radius: 50%; padding: 4px; box-shadow: 0 2px 5px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; width: 32px; height: 32px;">${emoji}</div>`,
+                className: 'custom-emoji-icon',
+                iconSize: [32, 32],
+                iconAnchor: [16, 16],
+                popupAnchor: [0, -16]
+            });
+        };
+
+        // 장소 마커 리스트 (좌표·주소: maps CLI 조회 / 식당은 원문 네이버 지도 링크 기준)
+        const locations = [
+            { name: "백촌막국수 (아야진) · 10/9 점심", lat: 38.2762784, lng: 128.5488016, emoji: "🍽️", desc: "도착 인원만 · 강원 고성군 토성면 동해대로 5264", naver: "https://naver.me/xRhEHwP6" },
+            { name: "파인리즈CC · 10/9 파인-레이크 · 10/10 리즈-레이크", lat: 38.250431, lng: 128.5399365, emoji: "⛳", desc: "강원 고성군 토성면 잼버리동로 267 · 그린피 15만원 · 카트비 면제 · 노캐디" },
+            { name: "현대수리조트 · 10/9~10/10 숙소", lat: 38.1997668, lng: 128.5450398, emoji: "🏨", desc: "2실 (1실: 한, 최, 홍 / 2실: 정, 김, 애들 4인) · 강원 속초시 이목로 153" },
+            { name: "가진이성업부부횟집 · 10/10 점심", lat: 38.3729405, lng: 128.508984, emoji: "🍽️", desc: "강원 고성군 죽왕면 가진길 30", naver: "https://naver.me/56RcrxfD" },
+            { name: "운두령 · 10/11 점심 (골프 인원)", lat: 37.6958054, lng: 128.4628749, emoji: "🍽️", desc: "강원 평창군 용평면 운두령로 825", naver: "https://naver.me/xprARMr3" },
+            { name: "평창부강아파트 · 10/11 (숙박 없이 애들만)", lat: 37.5881707, lng: 128.317513, emoji: "🏨", desc: "강원 평창군 봉평면 안흥동1길 25-8" },
+            { name: "웰리힐리CC 북코스 · 10/11", lat: 37.4735632, lng: 128.2338229, emoji: "⛳", desc: "강원 횡성군 둔내면 조항로 360 · 그린피 15.5만원 · 카트배정 가평 카트 동일 (2vs2vs2vs2)" }
+        ];
+
+        const bounds = L.latLngBounds([]);
+        locations.forEach(loc => {
+            const links = `<a href="https://www.google.com/maps/search/?api=1&query=${loc.lat},${loc.lng}" target="_blank" rel="noopener" style="color:#2563eb;">구글 지도 ↗</a>` +
+                (loc.naver ? ` · <a href="${loc.naver}" target="_blank" rel="noopener" style="color:#059669;">네이버 지도 ↗</a>` : '');
+            L.marker([loc.lat, loc.lng], {icon: createEmojiIcon(loc.emoji)})
+             .bindPopup(`<strong>${loc.name}</strong><br><span style="font-size:12px;color:#666;">${loc.desc}</span><br><span style="font-size:12px;">${links}</span>`)
+             .addTo(map);
+            bounds.extend([loc.lat, loc.lng]);
+        });
+
+        // 모든 마커가 보이도록 지도 범위 맞춤 (상단 고정 내비 높이만큼 여유)
+        map.fitBounds(bounds, { padding: [40, 40] });
+    });
+
+    // 간단한 엑셀 다운로드
+    function downloadExcel() {
+        let html = '<html><head><meta charset="UTF-8"></head><body>';
+        html += '<h2>2026 강원 고성·평창 골프여행 (2026.10.09 - 10.11) 일정표</h2>';
+
+        const tables = document.querySelectorAll('.schedule-table');
+        tables.forEach((table, index) => {
+            let dayText = document.querySelectorAll('section > div > h2')[index]?.innerText || `Day ${index+1}`;
+            html += `<h3>${dayText}</h3>`;
+            html += `<table border="1" style="border-collapse: collapse; text-align: left;">`;
+            html += table.innerHTML.replace(/<span.*?>(.*?)<\/span>/g, '$1')
+                                 .replace(/<div.*?>(.*?)<\/div>/g, ' ($1)')
+                                 .replace(/<a.*?>(.*?)<\/a>/g, '$1');
+            html += `</table><br><br>`;
+        });
+
+        html += '</body></html>';
+
+        const blob = new Blob([html], { type: 'application/vnd.ms-excel' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'gangwon_golf_schedule_2026.xls';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+</script>
+
+</body>
+</html>

@@ -978,6 +978,7 @@
     .pin-key-sight { background: linear-gradient(135deg, #2dd4a7, #f5b74b); border-color: #fff6d8; }
     .pin-key-air { background: linear-gradient(135deg, #1d63ff, #4f8bff); border-color: #b9d1ff; }
     .pin-key-hotel { background: linear-gradient(135deg, #6d4bd8, #9a7bff); border-color: #d8ccff; }
+    .pin-key-meal { background: linear-gradient(135deg, #b45309, #f5b74b); border-color: #ffe9b8; }
 
     .map-note {
       font-size: 11.5px;
@@ -1196,9 +1197,23 @@
       <div class="trip-col trip-col-past">
         <div class="col-head">
           <h2 class="col-title">다녀온 여행</h2>
-          <span class="col-note">1개 일정</span>
+          <span class="col-note">2개 일정</span>
         </div>
         <div class="past-list">
+          <a class="card card-done card-compact" href="./gangwon-2026-10/" target="_blank" rel="noopener">
+            <div class="card-top">
+              <span class="badge badge-done">2박 3일</span>
+              <span class="dday">2026.10.09 ~ 10.11</span>
+            </div>
+            <h3 class="card-title">🇰🇷 2026 강원 고성·평창 골프여행</h3>
+            <p class="card-date">2026년 10월 9일(금) ~ 11일(일) · 한글날 연휴 · 3라운드</p>
+            <div class="chips">
+              <span class="chip">3 라운드</span>
+              <span class="chip">전체 여정 지도</span>
+              <span class="chip">엑셀 · PDF 다운</span>
+            </div>
+            <span class="cta">일정 열기 <span class="arrow">→</span></span>
+          </a>
           <a class="card card-done card-compact" href="./sapporo-2026/" target="_blank" rel="noopener">
             <div class="card-top">
               <span class="badge badge-done">9박 10일</span>
@@ -1226,6 +1241,7 @@
       <div class="cal-toolbar">
         <div class="quick-chips" id="quickChips">
           <button type="button" class="pill pill-plan" data-trip="kumamoto" data-month="2027-02">🇯🇵 일본 구마모토·아소 (2027.2.19~3.1)</button>
+          <button type="button" class="pill pill-done" data-trip="gangwon" data-month="2026-10">🇰🇷 대한민국 · 강원 고성/평창 (2026.10.9~10.11)</button>
           <button type="button" class="pill pill-done" data-trip="sapporo" data-month="2026-05">🇯🇵 일본 북해도·삿포로 (2026.5.28~6.6)</button>
         </div>
         <div class="month-nav">
@@ -1245,7 +1261,7 @@
       <div class="cal-grid" id="calGrid" role="grid" aria-label="월별 달력"></div>
 
       <div class="cal-legend">
-        <span><i class="swatch swatch-done"></i> 다녀온 여행 · 2026 북해도</span>
+        <span><i class="swatch swatch-done"></i> 다녀온 여행 · 2026 강원 · 북해도</span>
         <span><i class="swatch swatch-plan"></i> 예정 여행 · 2027 구마모토</span>
         <span><i class="swatch swatch-today"></i> 오늘</span>
         <span><i class="swatch swatch-holiday"></i> 공휴일</span>
@@ -1266,6 +1282,7 @@
       <div class="map-chips" id="mapChips">
         <button type="button" class="pill active" data-filter="all">전체</button>
         <button type="button" class="pill pill-plan" data-filter="kumamoto">2027 구마모토</button>
+        <button type="button" class="pill pill-done" data-filter="gangwon">2026 강원</button>
         <button type="button" class="pill pill-done" data-filter="sapporo">2026 북해도</button>
       </div>
 
@@ -1283,10 +1300,11 @@
           <span class="key"><i class="pin-key pin-key-sight">🏞️</i> 관광·쇼핑</span>
           <span class="key"><i class="pin-key pin-key-air">✈️</i> 공항</span>
           <span class="key"><i class="pin-key pin-key-hotel">🏨</i> 숙소</span>
+          <span class="key"><i class="pin-key pin-key-meal">🍽️</i> 식사</span>
         </div>
         <div class="keys">
           <span class="key"><i class="dot dot-plan"></i> 갈 곳 · 2027 구마모토</span>
-          <span class="key"><i class="dot dot-done"></i> 다녀온 곳 · 2026 북해도</span>
+          <span class="key"><i class="dot dot-done"></i> 다녀온 곳 · 2026 강원 · 북해도</span>
         </div>
         <span class="map-note">지도 타일: Google Maps 한국어 · 로드 실패 시 OpenStreetMap 자동 전환</span>
       </div>
@@ -1308,8 +1326,8 @@
     var TYPE_NAMES = { golf: '골프', sight: '관광', flight: '이동', meal: '식사', stay: '숙소', car: '이동' };
 
     /* 지도 마커 분류 (이모지로 구분) */
-    var CAT_BY_ICON = { '⛳': 'golf', '🏞️': 'sight', '✈️': 'airport', '🏨': 'hotel' };
-    var CAT_NAMES = { golf: '골프장', sight: '관광·쇼핑', airport: '공항', hotel: '숙소' };
+    var CAT_BY_ICON = { '⛳': 'golf', '🏞️': 'sight', '✈️': 'airport', '🏨': 'hotel', '🍽️': 'meal' };
+    var CAT_NAMES = { golf: '골프장', sight: '관광·쇼핑', airport: '공항', hotel: '숙소', meal: '식사' };
 
     var TRIPS = {
       kumamoto: {
@@ -1331,6 +1349,16 @@
         country: '일본',
         region: '북해도/삿포로',
         months: ['2026-05', '2026-06']
+      },
+      gangwon: {
+        name: '2026 강원 고성·평창',
+        short: '강원',
+        url: './gangwon-2026-10/',
+        theme: 'done',
+        flag: '🇰🇷',
+        country: '대한민국',
+        region: '강원 고성/평창',
+        months: ['2026-10']
       }
     };
 
@@ -1342,6 +1370,23 @@
        items: [{ t: 유형, s: 달력 칸 짧은 이름(''이면 상세 바에만), name: 상세 바 이름, note: 상세 바 설명 }]
        두 여행(구마모토·북해도) 모두 같은 항목 구조(아이콘 + 이름 한 줄)로 표시된다. */
     var DAYS = {
+      /* 2026 강원 고성·평창 (다녀온 여행) — 2026.10.9~10.11 한글날 연휴 */
+      '2026-10-09': { trip: 'gangwon', label: 'Day 1', place: '고성', items: [
+        { t: 'meal', s: '백촌막국수', name: '백촌막국수 (아야진) — 점심 (도착 인원만)', note: '강원 고성군 토성면 동해대로 5264' },
+        { t: 'golf', s: '파인리즈 파인', name: '파인리즈CC 파인-레이크 코스', note: '라운딩 1 · 16:57 / 17:04 · 그린피 15만원 · 카트비 면제 · 노캐디 · 카트배정 강약 중중 (4vs4 리벤지)' },
+        { t: 'stay', s: '현대수리조트', name: '현대수리조트 2실', note: '1실: 한, 최, 홍 / 2실: 정, 김, 애들 4인' }
+      ] },
+      '2026-10-10': { trip: 'gangwon', label: 'Day 2', place: '고성', items: [
+        { t: 'meal', s: '가진이성업', name: '가진이성업부부횟집 — 점심', note: '강원 고성군 죽왕면 가진길 30' },
+        { t: 'golf', s: '파인리즈 리즈', name: '파인리즈CC 리즈-레이크 코스', note: '라운딩 2 · 16:50 / 16:57 · 그린피 15만원 · 카트비 면제 · 노캐디 · 카트배정 미정' },
+        { t: 'stay', s: '현대수리조트', name: '현대수리조트 2실', note: '1실: 한, 최, 홍 / 2실: 정, 김, 애들 4인' }
+      ] },
+      '2026-10-11': { trip: 'gangwon', label: 'Day 3', place: '평창', items: [
+        { t: 'car', s: '강릉 도착', name: '아침 강릉 도착 → 속사 → 평창', note: '애들: 강릉에서 놀거나 평창부강아파트(숙박 없이 애들만) · 골프 인원: 바로 속사 점심 → 웰리힐리' },
+        { t: 'meal', s: '운두령', name: '운두령 — 점심 (골프 인원, 속사)', note: '강원 평창군 용평면 운두령로 825' },
+        { t: 'golf', s: '웰리힐리 북', name: '웰리힐리CC 북코스', note: '라운딩 3 · 13:26 / 13:34 · 그린피 15.5만원 · 카트배정 가평 카트 동일 (2vs2vs2vs2)' }
+      ] },
+
       /* 2026 북해도 (다녀온 여행) — 원본 netlify-sapporo/index.html에서 추출 */
       '2026-05-28': { trip: 'sapporo', label: 'Day 1', place: '출국', items: [
         { t: 'flight', s: '출국', name: '인천 12:35 → 신치토세 공항 15:20 (대한항공 KE769)', note: '홋카이도 도착' },
@@ -1534,6 +1579,15 @@
 
     /* 지도 마커: 실제 좌표 (북해도 = 원본 HTML 좌표, 구마모토 = 원본에 적힌 장소명을 지오코딩한 좌표) */
     var PLACES = [
+      /* ---- 2026 강원 고성·평창 (다녀온 곳) ---- */
+      { trip: 'gangwon', kind: 'done', emoji: '🍽️', name: '백촌막국수 (아야진)', lat: 38.2762784, lng: 128.5488016, region: '강원 고성 토성면', date: '10/9 점심', note: '도착 인원만 · 강원 고성군 토성면 동해대로 5264' },
+      { trip: 'gangwon', kind: 'done', emoji: '⛳', name: '파인리즈CC', lat: 38.250431, lng: 128.5399365, region: '강원 고성 토성면', date: '10/9 · 10/10', note: '파인-레이크(10/9) · 리즈-레이크(10/10) · 그린피 15만원 · 카트비 면제 · 노캐디' },
+      { trip: 'gangwon', kind: 'done', emoji: '🏨', name: '현대수리조트', lat: 38.1997668, lng: 128.5450398, region: '강원 속초', date: '10/9 ~ 10/10', note: '2실 (1실: 한, 최, 홍 / 2실: 정, 김, 애들 4인) · 강원 속초시 이목로 153' },
+      { trip: 'gangwon', kind: 'done', emoji: '🍽️', name: '가진이성업부부횟집', lat: 38.3729405, lng: 128.508984, region: '강원 고성 죽왕면', date: '10/10 점심', note: '강원 고성군 죽왕면 가진길 30' },
+      { trip: 'gangwon', kind: 'done', emoji: '🍽️', name: '운두령', lat: 37.6958054, lng: 128.4628749, region: '강원 평창 용평면', date: '10/11 점심', note: '골프 인원 · 강원 평창군 용평면 운두령로 825' },
+      { trip: 'gangwon', kind: 'done', emoji: '🏨', name: '평창부강아파트', lat: 37.5881707, lng: 128.317513, region: '강원 평창 봉평면', date: '10/11', note: '숙박 없이 애들만 · 강원 평창군 봉평면 안흥동1길 25-8' },
+      { trip: 'gangwon', kind: 'done', emoji: '⛳', name: '웰리힐리CC 북코스', lat: 37.4735632, lng: 128.2338229, region: '강원 횡성 둔내면', date: '10/11', note: '그린피 15.5만원 · 카트배정 가평 카트 동일 (2vs2vs2vs2)' },
+
       /* ---- 2027 구마모토 · 아소 (갈 곳) ---- */
       { trip: 'kumamoto', kind: 'plan', emoji: '✈️', name: '구마모토 공항 (KMJ)', lat: 32.8349978, lng: 130.8589779, region: '구마모토 마시키', date: '2/19 도착 · 3/1 출발', note: '여정의 관문' },
       { trip: 'kumamoto', kind: 'plan', emoji: '🏨', name: '호텔 비스타 구마모토 에어포트', lat: 32.8751065, lng: 130.8534449, region: '구마모토 오즈', date: '2/19 (1박)', note: '첫날 숙소' },
@@ -1740,7 +1794,7 @@
             var dowIdx = (firstDow + d - 1) % 7;
             if (dowIdx === 0) btn.classList.add('is-sunday');
             if (dowIdx === 6) btn.classList.add('is-saturday');
-            if (day) btn.classList.add(day.trip === 'sapporo' ? 'is-done' : 'is-plan');
+            if (day) btn.classList.add((TRIPS[day.trip] && TRIPS[day.trip].theme === 'done') ? 'is-done' : 'is-plan');
             if (key === todayStr) btn.classList.add('is-today');
             if (key === selected) { btn.classList.add('is-selected'); btn.setAttribute('aria-pressed', 'true'); }
 
@@ -1957,7 +2011,7 @@
 
         /* --- 마커 --- */
         var layer = L.layerGroup().addTo(map);
-        var markerByTrip = { kumamoto: [], sapporo: [], all: [] };
+        var markerByTrip = { kumamoto: [], gangwon: [], sapporo: [], all: [] };
 
         function makeIcon(p) {
           var cat = CAT_BY_ICON[p.emoji] || 'golf';
