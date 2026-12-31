@@ -397,7 +397,14 @@
         });
 
         // 모든 마커가 보이도록 지도 범위 맞춤 (상단 고정 내비 높이만큼 여유)
-        map.fitBounds(bounds, { padding: [40, 40] });
+        function fitAll() {
+            map.invalidateSize();
+            map.fitBounds(bounds, { padding: [40, 40] });
+        }
+        fitAll();
+        window.addEventListener('load', fitAll);
+        setTimeout(fitAll, 700);
+        window.addEventListener('resize', function () { map.invalidateSize(); });
     });
 
     // 간단한 엑셀 다운로드
