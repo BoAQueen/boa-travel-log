@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2027년 5월 제주도 여행</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- 인터랙티브 지도를 위한 Leaflet CSS & JS 추가 -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700&display=swap');
+        body { font-family: 'Noto Sans KR', sans-serif; background-color: #f8fafc; }
+        h1, h2 { word-break: keep-all; }
+        .review-box { margin-top: 6px; padding: 8px 10px; background-color: #f8fafc; border-left: 3px solid #fbbf24; border-radius: 4px; font-size: 0.75rem; color: #475569; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+        .stay-table td { word-break: keep-all; overflow-wrap: anywhere; }
+
+        /* 지도 커스텀 아이콘 스타일 */
+        .custom-emoji-icon { background: none; border: none; text-align: center; line-height: 1; outline: none; }
+
+        /* 상단 네비게이션 고정 시 스크롤 위치 보정 */
+        section { scroll-margin-top: 5.5rem; }
+
+
+        /* 맨 위로 플로팅 버튼 */
+        .scroll-top-btn {
+            position: fixed;
+            right: 20px;
+            bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            padding: 0;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 50%;
+            background-color: rgba(6, 95, 70, 0.88);
+            color: #ffffff;
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 1;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: translateY(8px);
+            transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s linear 0.25s, background-color 0.2s ease;
+            -webkit-backdrop-filter: blur(4px);
+            backdrop-filter: blur(4px);
+            -webkit-tap-highlight-color: transparent;
+        }
+        .scroll-top-btn.visible {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translateY(0);
+            transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s, background-color 0.2s ease;
+        }
+        .scroll-top-btn:hover,
+        .scroll-top-btn:focus-visible {
+            background-color: rgba(4, 72, 53, 0.96);
+            outline: none;
+        }
+        .scroll-top-btn:focus-visible {
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.28), 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        /* PDF 인쇄용 최적화 스타일 */
+        @media print {
+            body { background-color: white !important; }
+            .bg-slate-50 { background-color: white !important; }
+            .max-w-\[1100px\] { box-shadow: none !important; border: none !important; max-width: 100% !important; margin: 0 !important; }
+            .sticky { position: static !important; }
+            .sticky a, .sticky button { display: none !important; }
+            .scroll-top-btn { display: none !important; }
+            section { page-break-inside: avoid; margin-bottom: 20px; }
+        }
+    </style>
+</head>
+<body class="p-2 md:p-6 bg-slate-50">
+
+<div class="max-w-[1100px] mx-auto bg-white shadow-xl rounded-3xl border border-gray-100 relative">
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-green-700 to-emerald-500 p-8 text-white text-center rounded-t-3xl">
+        <div class="flex justify-start mb-4">
+            <a href="../" aria-label="BoA의 여행기록 메인으로 돌아가기" class="home-link inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/20 hover:bg-white/30 border border-white/35 text-white text-sm font-bold shadow-sm backdrop-blur-sm transition-all print:hidden">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
+                <span>BoA의 여행기록</span>
+            </a>
+        </div>
+        <h1 class="text-3xl md:text-4xl font-extrabold mb-2 text-white">🏝️ 2027년 5월 제주도 여행</h1>
+        <p class="text-emerald-50 text-lg">2027.05.08 (토) - 2027.05.16 (일) (8박 9일)</p>
+        <p class="text-xs mt-2 opacity-90">🏨 숙소: 그랜드 하얏트 제주 (5/8~5/11 · 3박) → 쉐라톤 제주 호텔 (5/11~5/16 · 5박)</p>
+        <p class="text-xs mt-1 opacity-85">✈️ 항공: 항공편 확인 필요 (2027-01-01 기준 예약 내역 미확인)</p>
+    </div>
+
+    <!-- Sticky Navigation -->
+    <div class="sticky top-0 bg-white/90 backdrop-blur-md p-3 flex flex-nowrap gap-2 border-b overflow-x-auto scrollbar-hide z-50 shadow-sm">
+        <a href="#stay" class="shrink-0 px-4 py-2 rounded-xl border border-gray-200 bg-gray-50 hover:bg-green-600 hover:text-white hover:border-green-600 text-sm font-semibold transition-all text-gray-700">🏨 숙박</a>
+        <a href="#flight" class="shrink-0 px-4 py-2 rounded-xl border border-gray-200 bg-gray-50 hover:bg-green-600 hover:text-white hover:border-green-600 text-sm font-semibold transition-all text-gray-700">✈️ 항공</a>
+        <a href="#map" class="shrink-0 px-4 py-2 rounded-xl border border-gray-200 bg-gray-50 hover:bg-green-600 hover:text-white hover:border-green-600 text-sm font-semibold transition-all text-gray-700">🗺️ 지도</a>
+    </div>
+
+    <!-- Contents -->
+    <div class="p-4 md:p-8 bg-white rounded-b-3xl space-y-10">
+
+        <!-- 한눈에 요약 -->
+        <div class="bg-sky-50 rounded-xl p-4 border border-sky-100">
+            <p class="font-bold text-sky-800 mb-1">📌 한눈에 요약</p>
+            <p class="text-xs text-sky-700 leading-relaxed">
+                • <strong>일정:</strong> 2027.05.08(토) ~ 05.16(일) · 8박 9일 · 🇰🇷 대한민국 · 제주<br>
+                • <strong>숙소 1:</strong> 그랜드 하얏트 제주 — 5/8~5/11 (3박) · 130㎡ 코너 스위트 트윈 (성인 3 · 어린이 1) · <strong>World of Hyatt 81,000 포인트</strong> (27,000P × 3박 · 현금 결제 없음)<br>
+                • <strong>숙소 2:</strong> 쉐라톤 제주 호텔 — 5/11~5/16 (5박) · Guest room, 2 Double, City view (성인 2) · <strong>메리어트 본보이 145,000 포인트</strong> (5박 중 1박 무료 적용 · 정가 178,000P · 예약 시 차감 완료)<br>
+                • <strong>항공:</strong> 아직 예약 내역이 확인되지 않았어요 — <strong>항공편 확인 필요</strong><br>
+                • <strong>세부 일정 · 식당:</strong> 추후 추가 예정
+            </p>
+        </div>
+
+        <!-- 숙박 -->
+        <section id="stay">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="bg-orange-100 text-orange-700 px-3 py-1 rounded-full text-sm font-bold">숙박</span>
+                <h2 class="text-2xl font-bold">🏨 숙박 정보</h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Grand Hyatt Jeju -->
+                <div class="rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+                    <div class="bg-emerald-600 text-white px-5 py-4">
+                        <div class="text-xs font-semibold text-emerald-100">2027-05-08(토) 15:00 ~ 05-11(화) 11:00 · 3박 · 성인 3명 · 어린이 1명</div>
+                        <h3 class="text-xl font-extrabold">그랜드 하얏트 제주</h3>
+                        <div class="text-xs text-emerald-50">Grand Hyatt Jeju</div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="stay-table w-full text-sm bg-white">
+                            <tbody class="divide-y divide-gray-100">
+                                <tr>
+                                    <th class="p-3 text-left text-gray-500 font-semibold w-28 whitespace-nowrap align-top">주소</th>
+                                    <td class="p-3">
+                                        제주특별자치도 제주시 노연로 12 (63082)
+                                        <a href="https://maps.google.com/?cid=16017880370980242769" target="_blank" rel="noopener" class="ml-1 text-emerald-600 hover:underline text-xs font-bold whitespace-nowrap">🗺️ 구글 지도</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th class="p-3 text-left text-gray-500 font-semibold whitespace-nowrap align-top">체크인</th>
+                                    <td class="p-3">2027-05-08(토) 15:00</td>
+                                </tr>
+                                <tr>
+                                    <th class="p-3 text-left text-gray-500 font-semibold whitespace-nowrap align-top">체크아웃</th>
+                                    <td class="p-3">2027-05-11(화) 11:00 <span class="text-xs text-gray-500">(3박)</span></td>
+                                </tr>
+                                <tr>
+                                    <th class="p-3 text-left text-gray-500 font-semibold whitespace-nowrap align-top">객실</th>
+                                    <td class="p-3"><strong>130㎡ 코너 스위트 트윈</strong> <span class="text-xs text-gray-500">(모든 객실 금연 · 객실당 최대 4명)</span></td>
+                                </tr>
+                                <tr>
+                                    <th class="p-3 text-left text-gray-500 font-semibold whitespace-nowrap align-top">투숙 인원</th>
+                                    <td class="p-3">성인 3명 · 어린이 1명</td>
+                                </tr>
+                                <tr>
+                                    <th class="p-3 text-left text-gray-500 font-semibold whitespace-nowrap align-top">요금 · 결제</th>
+                                    <td class="p-3">
+                                        <strong class="text-emerald-700 text-base">World of Hyatt 81,000 포인트</strong>
+                                        <span class="text-xs text-gray-500">(27,000 포인트 × 3박 · 현금 결제 없음 · 예약 확정 시 차감 완료)</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th class="p-3 text-left text-gray-500 font-semibold whitespace-nowrap align-top">무료취소 마감</th>
+                                    <td class="p-3">2027-05-07(금) 23:59 (KST)까지 <span class="text-xs text-gray-500">(이후 취소 시 1박 요금 부과)</span></td>
+                                </tr>
+                                <tr>
+                                    <th class="p-3 text-left text-gray-500 font-semibold whitespace-nowrap align-top">참고</th>
+                                    <td class="p-3 text-xs text-gray-600 leading-relaxed">
+                                        스위트룸 세 번째 성인 추가요금 111,000원(세금 포함) · 어린이(36개월~만 12세) 무료 · 만 13세 이상 어른<br>
+                                        호텔 문의: +82 64-907-1234
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Sheraton Jeju Hotel -->
+                <div class="rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+                    <div class="bg-emerald-600 text-white px-5 py-4">
+                        <div class="text-xs font-semibold text-emerald-100">2027-05-11(화) ~ 05-16(일) · 5박 · 성인 2명</div>
+                        <h3 class="text-xl font-extrabold">쉐라톤 제주 호텔</h3>
+                        <div class="text-xs text-emerald-50">Sheraton Jeju Hotel</div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="stay-table w-full text-sm bg-white">
+                            <tbody class="divide-y divide-gray-100">
+                                <tr>
+                                    <th class="p-3 text-left text-gray-500 font-semibold w-28 whitespace-nowrap align-top">주소</th>
+                                    <td class="p-3">
+                                        제주특별자치도 제주시 탑동로 66 (63165)
+                                        <a href="https://maps.google.com/?cid=18399735577200008749" target="_blank" rel="noopener" class="ml-1 text-emerald-600 hover:underline text-xs font-bold whitespace-nowrap">🗺️ 구글 지도</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th class="p-3 text-left text-gray-500 font-semibold whitespace-nowrap align-top">체크인</th>
+                                    <td class="p-3">2027-05-11(화)</td>
+                                </tr>
+                                <tr>
+                                    <th class="p-3 text-left text-gray-500 font-semibold whitespace-nowrap align-top">체크아웃</th>
+                                    <td class="p-3">2027-05-16(일) <span class="text-xs text-gray-500">(5박)</span></td>
+                                </tr>
+                                <tr>
+                                    <th class="p-3 text-left text-gray-500 font-semibold whitespace-nowrap align-top">객실</th>
+                                    <td class="p-3"><strong>Guest room, 2 Double, City view</strong> <span class="text-xs text-gray-500">(객실 요청: High floor · 보장 안 됨)</span></td>
+                                </tr>
+                                <tr>
+                                    <th class="p-3 text-left text-gray-500 font-semibold whitespace-nowrap align-top">투숙 인원</th>
+                                    <td class="p-3">성인 2명</td>
+                                </tr>
+                                <tr>
+                                    <th class="p-3 text-left text-gray-500 font-semibold whitespace-nowrap align-top">요금 · 결제</th>
+                                    <td class="p-3">
+                                        <strong class="text-emerald-700 text-base">메리어트 본보이 145,000 포인트</strong>
+                                        <span class="text-xs text-gray-500">(5박 중 1박 무료 적용 · 정가 178,000P → 145,000P · 예약 시 차감 완료 · 차액 현금 없음)</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th class="p-3 text-left text-gray-500 font-semibold whitespace-nowrap align-top">무료취소 마감</th>
+                                    <td class="p-3">2027-05-09(일) 23:59 (현지시간)까지 <span class="text-xs text-gray-500">(이후 취소 시 위약금 부과)</span></td>
+                                </tr>
+                                <tr>
+                                    <th class="p-3 text-left text-gray-500 font-semibold whitespace-nowrap align-top">참고</th>
+                                    <td class="p-3 text-xs text-gray-600 leading-relaxed">
+                                        구내 주차 무료<br>
+                                        호텔 문의: +82 64-729-8100
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-900 leading-relaxed">
+                <strong>ℹ️ 숙소 이동 · 예약 정보:</strong> 5/11(화) 그랜드 하얏트 제주 체크아웃(11:00) → 쉐라톤 제주 호텔 체크인(당일) · 두 호텔 사이 차로 약 27분 · 6.2km (TMAP 경로 기준).<br>
+                두 숙소 모두 포인트 어워드 예약입니다. 공개 페이지에는 예약번호·회원번호·카드 정보를 표시하지 않습니다.
+            </div>
+        </section>
+
+        <!-- 항공 -->
+        <section id="flight">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-sm font-bold">항공</span>
+                <h2 class="text-2xl font-bold">✈️ 항공 정보</h2>
+            </div>
+
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900 leading-relaxed mb-4">
+                <strong>⚠️ 항공편 확인 필요</strong><br>
+                <span class="text-xs">2027-01-01 기준으로 지메일 · 구글 캘린더 · 예약/구매관리를 확인했지만, 2027년 5월 제주도 항공권 예약 내역은 아직 확인되지 않았습니다(여행 기간 5/8~5/16 전후 재확인 포함). 예약이 확인되면 항공사·편명·출발/도착 시각을 이곳에 업데이트합니다.</span>
+            </div>
+
+            <div class="overflow-x-auto shadow-sm rounded-xl border border-gray-200">
+                <table class="stay-table w-full text-left text-sm bg-white min-w-[640px]">
+                    <thead class="bg-gray-100 text-gray-700">
+                        <tr>
+                            <th class="p-3 whitespace-nowrap">구분</th>
+                            <th class="p-3 whitespace-nowrap">날짜</th>
+                            <th class="p-3">구간</th>
+                            <th class="p-3 whitespace-nowrap">항공사 · 편명</th>
+                            <th class="p-3 whitespace-nowrap">출발 / 도착</th>
+                            <th class="p-3 whitespace-nowrap">인원 · 결제</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3">
+                                <span class="inline-block bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded text-xs font-bold">출국</span>
+                            </td>
+                            <td class="p-3 font-semibold whitespace-nowrap">2027-05-08 (토)</td>
+                            <td class="p-3 font-bold text-indigo-800">서울 → 제주 (CJU)</td>
+                            <td class="p-3 text-amber-700 font-bold">확인 필요</td>
+                            <td class="p-3 text-gray-500">확인 필요</td>
+                            <td class="p-3 text-gray-500">확인 필요</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-3">
+                                <span class="inline-block bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded text-xs font-bold">귀국</span>
+                            </td>
+                            <td class="p-3 font-semibold whitespace-nowrap">2027-05-16 (일)</td>
+                            <td class="p-3 font-bold text-indigo-800">제주 (CJU) → 서울</td>
+                            <td class="p-3 text-amber-700 font-bold">확인 필요</td>
+                            <td class="p-3 text-gray-500">확인 필요</td>
+                            <td class="p-3 text-gray-500">확인 필요</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mt-4 rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+                <div class="bg-indigo-600 text-white px-5 py-3">
+                    <div class="text-xs font-semibold text-indigo-100">공항 정보</div>
+                    <h3 class="text-lg font-extrabold">제주국제공항 (CJU)</h3>
+                </div>
+                <table class="stay-table w-full text-sm bg-white">
+                    <tbody class="divide-y divide-gray-100">
+                        <tr>
+                            <th class="p-3 text-left text-gray-500 font-semibold w-32 whitespace-nowrap align-top">주소</th>
+                            <td class="p-3">
+                                제주특별자치도 제주시 공항로 2
+                                <a href="https://maps.google.com/?cid=17149482273033931879" target="_blank" rel="noopener" class="ml-1 text-emerald-600 hover:underline text-xs font-bold whitespace-nowrap">🗺️ 구글 지도</a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th class="p-3 text-left text-gray-500 font-semibold whitespace-nowrap align-top">공항 ↔ 그랜드 하얏트</th>
+                            <td class="p-3">차로 약 10분 · 4.1km <span class="text-xs text-gray-500">(TMAP 경로 기준)</span></td>
+                        </tr>
+                        <tr>
+                            <th class="p-3 text-left text-gray-500 font-semibold whitespace-nowrap align-top">공항 ↔ 쉐라톤 제주</th>
+                            <td class="p-3">차로 약 16분 · 4.6km <span class="text-xs text-gray-500">(TMAP 경로 기준)</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 지도 -->
+        <section id="map">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-bold">지도</span>
+                <h2 class="text-2xl font-bold">🗺️ 여정 지도</h2>
+            </div>
+            <div id="leaflet-map" class="w-full h-[420px] rounded-xl border border-gray-200 z-0"></div>
+            <p class="text-xs text-gray-500 mt-3">🏨 그랜드 하얏트 제주 · 🏨 쉐라톤 제주 호텔 · ✈️ 제주국제공항 — 마커를 누르면 장소 설명과 구글 지도 링크가 열립니다.</p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+                <a href="https://maps.google.com/?cid=16017880370980242769" target="_blank" rel="noopener" class="flex items-center gap-3 p-4 rounded-xl border border-gray-200 hover:border-emerald-400 hover:bg-emerald-50/40 transition">
+                    <span class="text-2xl">🏨</span>
+                    <span>
+                        <span class="block text-sm font-bold text-gray-800">그랜드 하얏트 제주</span>
+                        <span class="block text-xs text-gray-500">제주시 노연로 12 · 5/8~5/11 · 구글 지도 ↗</span>
+                    </span>
+                </a>
+                <a href="https://maps.google.com/?cid=18399735577200008749" target="_blank" rel="noopener" class="flex items-center gap-3 p-4 rounded-xl border border-gray-200 hover:border-emerald-400 hover:bg-emerald-50/40 transition">
+                    <span class="text-2xl">🏨</span>
+                    <span>
+                        <span class="block text-sm font-bold text-gray-800">쉐라톤 제주 호텔</span>
+                        <span class="block text-xs text-gray-500">제주시 탑동로 66 · 5/11~5/16 · 구글 지도 ↗</span>
+                    </span>
+                </a>
+                <a href="https://maps.google.com/?cid=17149482273033931879" target="_blank" rel="noopener" class="flex items-center gap-3 p-4 rounded-xl border border-gray-200 hover:border-emerald-400 hover:bg-emerald-50/40 transition">
+                    <span class="text-2xl">✈️</span>
+                    <span>
+                        <span class="block text-sm font-bold text-gray-800">제주국제공항 (CJU)</span>
+                        <span class="block text-xs text-gray-500">제주시 공항로 2 · 구글 지도 ↗</span>
+                    </span>
+                </a>
+            </div>
+
+            <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 justify-end text-xs">
+                <a href="https://www.google.com/maps/dir/?api=1&origin=33.5070772,126.4934311&destination=33.4853707,126.4815713" target="_blank" rel="noopener" class="font-bold text-blue-700 hover:underline">🛣️ 공항 → 그랜드 하얏트 길찾기 ↗</a>
+                <a href="https://www.google.com/maps/dir/?api=1&origin=33.4853707,126.4815713&destination=33.5186033,126.5171236" target="_blank" rel="noopener" class="font-bold text-blue-700 hover:underline">🛣️ 하얏트 → 쉐라톤 길찾기 ↗</a>
+            </div>
+        </section>
+
+        <!-- 세부 일정 -->
+        <section id="more">
+            <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 text-sm text-gray-600">
+                📝 <strong>세부 일정 · 식당 · 골프장 등은 추후 추가 예정</strong>입니다.
+            </div>
+        </section>
+
+        <footer class="pt-2 pb-1 text-center text-xs text-gray-400">
+            업데이트 · 2027년 1월 1일
+        </footer>
+    </div>
+</div>
+
+<!-- 맨 위로 플로팅 버튼 -->
+<button type="button" id="scrollTopBtn" class="scroll-top-btn" aria-label="맨 위로" title="맨 위로" tabindex="-1" aria-hidden="true">↑</button>
+<script>
+  (function () {
+    var btn = document.getElementById('scrollTopBtn');
+    if (!btn) return;
+    function toggle() {
+      var show = window.scrollY > 280;
+      btn.classList.toggle('visible', show);
+      btn.setAttribute('aria-hidden', show ? 'false' : 'true');
+      btn.setAttribute('tabindex', show ? '0' : '-1');
+    }
+    window.addEventListener('scroll', toggle, { passive: true });
+    window.addEventListener('resize', toggle);
+    toggle();
+    btn.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  })();
+</script>
+
+<script>
+    // Leaflet.js 지도 렌더링 (그랜드 하얏트 제주 · 쉐라톤 제주 호텔 · 제주국제공항)
+    document.addEventListener('DOMContentLoaded', function() {
+        if (!window.L) return;
+        const map = L.map('leaflet-map').setView([33.50, 126.50], 12);
+
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
+            maxZoom: 19
+        }).addTo(map);
+
+        const createEmojiIcon = (emoji) => {
+            return L.divIcon({
+                html: `<div style="font-size: 22px; background: white; border-radius: 50%; padding: 4px; box-shadow: 0 2px 5px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; width: 34px; height: 34px;">${emoji}</div>`,
+                className: 'custom-emoji-icon',
+                iconSize: [34, 34],
+                iconAnchor: [17, 17],
+                popupAnchor: [0, -17]
+            });
+        };
+
+        // 좌표·구글 지도 링크: maps CLI 조회 (2027-01-01)
+        const locations = [
+            { name: "그랜드 하얏트 제주 · 5/8~5/11 (3박)", lat: 33.4853707, lng: 126.4815713, emoji: "🏨", desc: "제주특별자치도 제주시 노연로 12 · 130㎡ 코너 스위트 트윈 (성인 3 · 어린이 1) · World of Hyatt 81,000 포인트", cid: "16017880370980242769" },
+            { name: "쉐라톤 제주 호텔 · 5/11~5/16 (5박)", lat: 33.5186033, lng: 126.5171236, emoji: "🏨", desc: "제주특별자치도 제주시 탑동로 66 · Guest room, 2 Double, City view (성인 2) · 메리어트 본보이 145,000 포인트", cid: "18399735577200008749" },
+            { name: "제주국제공항 (CJU) · 5/8 도착 · 5/16 출발", lat: 33.5070772, lng: 126.4934311, emoji: "✈️", desc: "제주특별자치도 제주시 공항로 2 · 공항 ↔ 하얏트 차로 약 10분 (4.1km) · 공항 ↔ 쉐라톤 차로 약 16분 (4.6km)", cid: "17149482273033931879" }
+        ];
+
+        const bounds = L.latLngBounds([]);
+        locations.forEach(loc => {
+            const link = `<a href="https://maps.google.com/?cid=${loc.cid}" target="_blank" rel="noopener" style="color:#2563eb;">구글 지도 ↗</a>`;
+            L.marker([loc.lat, loc.lng], {icon: createEmojiIcon(loc.emoji), title: loc.name})
+             .bindPopup(`<strong>${loc.name}</strong><br><span style="font-size:12px;color:#666;">${loc.desc}</span><br><span style="font-size:12px;">${link}</span>`)
+             .addTo(map);
+            bounds.extend([loc.lat, loc.lng]);
+        });
+
+        function fitAll() {
+            map.invalidateSize();
+            map.fitBounds(bounds, { padding: [50, 50], maxZoom: 15 });
+        }
+        fitAll();
+        window.addEventListener('load', fitAll);
+        setTimeout(fitAll, 700);
+        window.addEventListener('resize', function () { map.invalidateSize(); });
+    });
+</script>
+
+</body>
+</html>
